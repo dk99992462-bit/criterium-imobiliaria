@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Criterium Imobiliária — Há mais de 40 anos conectando pessoas aos imóveis certos</title>
+  <meta name="description" content="Compra, venda, locação e administração de imóveis em São Paulo. Há mais de 40 anos a Criterium conecta pessoas aos imóveis certos, com segurança e tranquilidade.">
+  <meta property="og:title" content="Criterium Imobiliária">
+  <meta property="og:description" content="Encontre o lugar onde sua próxima história começa.">
+  <meta property="og:type" content="website">
+  <meta name="theme-color" content="#17181A">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css?v=20261113c">
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"RealEstateAgent","name":"Criterium Imobiliária","telephone":"+55 11 2646-5966","email":"vendas@criteriumimobiliaria.com.br","url":"https://criteriumimobiliaria.com.br/","address":{"@type":"PostalAddress","streetAddress":"Rua Rodovalho Junior, 252","addressLocality":"São Paulo","addressRegion":"SP","postalCode":"03605-000","addressCountry":"BR"},"openingHours":"Mo-Fr 09:00-18:00"}
+  </script>
+</head>
+<body data-page="home">
+<main>
+
+  <!-- 1 · Hero -->
+  <section class="hero">
+    <div class="hero__bg"><img data-img="hero" alt="" fetchpriority="high"></div>
+    <div class="hero__content">
+      <div class="wrap hero__grid">
+        <div>
+          <h1 class="h-xl rise">Encontre o lugar onde sua <em>próxima história</em> começa.</h1>
+          <p class="hero__sub rise">Há mais de 40 anos conectando pessoas aos imóveis certos. Conte com a experiência da Criterium para comprar, vender ou alugar com segurança e tranquilidade.</p>
+          <div class="hero__ctas rise">
+            <a href="imoveis.html" class="btn btn--light">Encontre seu imóvel <svg class="ic"><use href="#i-arrow"/></svg></a>
+            <a data-wa="Olá! Gostaria de falar com um especialista da Criterium." class="btn btn--ghost-light">Fale com um especialista</a>
+          </div>
+        </div>
+        <div class="hero__badge rise">
+          <strong>40<sup>+</sup></strong>
+          <span>anos de mercado</span>
+        </div>
+      </div>
+    </div>
+    <div class="hero__stats">
+      <ul class="wrap">
+        <li><svg class="ic"><use href="#i-key"/></svg><span><b>Compra e venda</b>Negócios bem conduzidos</span></li>
+        <li><svg class="ic"><use href="#i-home"/></svg><span><b>Locação</b>Suporte em cada etapa</span></li>
+        <li><svg class="ic"><use href="#i-chart"/></svg><span><b>Administração</b>Gestão do seu patrimônio</span></li>
+        <li><svg class="ic"><use href="#i-shield"/></svg><span><b>CRECI 04402-J</b>Penha de França · SP</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 2 · Busca inteligente -->
+  <section class="search-sec" id="busca">
+    <div class="wrap">
+      <div class="search-sec__head">
+        <div>
+          <h2 class="h-display">Seu próximo imóvel começa com <em>uma busca.</em></h2>
+        </div>
+        <p class="lead">Encontre opções que combinam com seu momento, sua localização e seus planos.</p>
+      </div>
+      <form class="search reveal" action="imoveis.html" method="get" role="search">
+        <div class="seg" data-seg role="radiogroup" aria-label="Finalidade">
+          <label><input type="radio" name="finalidade" value="venda" checked><span>Comprar</span></label>
+          <label><input type="radio" name="finalidade" value="locacao"><span>Alugar</span></label>
+        </div>
+        <label class="sfield"><span>Tipo de imóvel</span>
+          <select name="tipo"><option value="">Todos os tipos</option><option>Apartamento</option><option>Sobrado</option><option>Casa</option><option>Comercial</option><option>Terreno</option></select>
+        </label>
+        <label class="sfield"><span>Região ou bairro</span>
+          <select name="bairro" id="busca-bairro"><option value="">Todas as regiões</option></select>
+        </label>
+        <label class="sfield"><span>Faixa de preço</span>
+          <select name="precoMax"><option value="">Qualquer valor</option><option value="500000">Até R$ 500 mil</option><option value="800000">Até R$ 800 mil</option><option value="1500000">Até R$ 1,5 milhão</option><option value="3000000">Até R$ 3 milhões</option></select>
+        </label>
+        <label class="sfield"><span>Quartos</span>
+          <select name="quartos"><option value="">Qualquer</option><option value="1">1+</option><option value="2">2+</option><option value="3">3+</option><option value="4">4+</option></select>
+        </label>
+        <button class="btn btn--dark" type="submit"><svg class="ic"><use href="#i-search"/></svg> Buscar imóveis</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- 3 · Destaques -->
+  <section class="sec sec--tight">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <h2 class="h-display">Imóveis que merecem <em>sua atenção.</em></h2>
+          <p class="lead lead--wide">Explore uma seleção de oportunidades para diferentes estilos de vida e necessidades.</p>
+        </div>
+        <a href="imoveis.html" class="btn btn--ghost">Ver todos os imóveis <svg class="ic"><use href="#i-arrow"/></svg></a>
+      </div>
+      <div class="cards" id="destaques"></div>
+    </div>
+  </section>
+
+  <!-- 4 · Sobre -->
+  <section class="sec sec--sand">
+    <div class="wrap about">
+      <div class="about__media reveal">
+        <img data-img="fachada" alt="Residência contemporânea" loading="lazy">
+        <img data-img="sala" alt="" class="about__small" loading="lazy">
+        <div class="about__stamp"><strong>40+</strong><span>anos de história</span></div>
+      </div>
+      <div class="about__text reveal">
+        <h2 class="h-display">Experiência que faz a diferença. <em>Confiança que atravessa gerações.</em></h2>
+        <p class="lead">São mais de quatro décadas de história no mercado imobiliário, construindo relações, realizando negócios e ajudando pessoas a encontrar novas possibilidades. Na Criterium, cada negociação é conduzida com seriedade, transparência e compromisso com nossos clientes.</p>
+        <a href="sobre.html" class="btn btn--dark">Conheça nossa história <svg class="ic"><use href="#i-arrow"/></svg></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5 · Serviços -->
+  <section class="sec sec--dark on-dark">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <h2 class="h-display">Soluções imobiliárias <em>para cada momento.</em></h2>
+        </div>
+      </div>
+      <div class="services">
+        <article class="service reveal">
+          <span class="service__n">01</span>
+          <h3>Compra e venda</h3>
+          <p>Encontramos oportunidades e conectamos compradores e vendedores para realizar bons negócios.</p>
+        </article>
+        <article class="service reveal">
+          <span class="service__n">02</span>
+          <h3>Locação</h3>
+          <p>Facilitamos o processo de locação, oferecendo suporte e acompanhamento em cada etapa.</p>
+        </article>
+        <article class="service reveal">
+          <span class="service__n">03</span>
+          <h3>Administração de imóveis</h3>
+          <p>Cuidamos da gestão do seu patrimônio com responsabilidade, organização e atenção aos detalhes.</p>
+        </article>
+      </div>
+      <div class="services-media reveal">
+        <img data-img="interior" alt="" loading="lazy">
+        <img data-img="cozinha" alt="" loading="lazy">
+      </div>
+    </div>
+  </section>
+
+  <!-- 6 · Captação -->
+  <section class="sec">
+    <div class="wrap">
+      <div class="capture reveal">
+        <div class="capture__img" data-img="casa" role="img" aria-label="Fachada de uma casa contemporânea"></div>
+        <div class="capture__body">
+          <h2 class="h-display">Tem um imóvel para <em>vender ou alugar?</em></h2>
+          <p class="lead">Seu patrimônio merece uma gestão profissional e uma divulgação estratégica. Conte com a experiência da Criterium para encontrar as melhores oportunidades de negócio.</p>
+          <ul class="capture__list">
+            <li><svg class="ic"><use href="#i-check"/></svg>Avaliação e orientação sobre o valor de mercado</li>
+            <li><svg class="ic"><use href="#i-check"/></svg>Divulgação com fotos e descrição valorizadas</li>
+            <li><svg class="ic"><use href="#i-check"/></svg>Acompanhamento até a assinatura do contrato</li>
+          </ul>
+          <div><a href="contato.html" data-anuncie class="btn btn--accent">Anuncie seu imóvel <svg class="ic"><use href="#i-arrow"/></svg></a></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7 · CTA final -->
+  <section class="cta-final" data-img="predio">
+    <div class="wrap reveal">
+      <h2 class="h-xl">O próximo capítulo pode <em>começar aqui.</em></h2>
+      <p>Seja para comprar, vender ou alugar, estamos prontos para ajudar você a dar o próximo passo.</p>
+      <div class="cta-final__btns">
+        <a data-wa class="btn btn--light">Fale com a Criterium <svg class="ic"><use href="#i-arrow"/></svg></a>
+        <a href="contato.html" class="btn btn--ghost-light">Outros canais</a>
+      </div>
+    </div>
+  </section>
+
+</main>
+<script src="assets/js/data.js?v=20261113c"></script>
+<script src="assets/js/main.js?v=20261113c"></script>
+</body>
+</html>

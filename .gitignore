@@ -1,0 +1,9 @@
+node_modules/
+data/
+.env
+.DS_Store
+*.log
+# Material de briefing (não faz parte do sistema)
+*.docx
+REF *
+.claude/

@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Imóveis à venda e para alugar em São Paulo — Criterium Imobiliária</title>
+  <meta name="description" content="Encontre um imóvel que combina com você. Casas, sobrados e apartamentos para comprar ou alugar em São Paulo, com filtros por região, bairro, quartos e preço.">
+  <meta name="theme-color" content="#17181A">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css?v=20261113c">
+</head>
+<body data-page="imoveis">
+<main>
+  <section class="phero phero--img" data-img="casa">
+    <div class="wrap">
+      <nav class="crumbs" aria-label="Você está em"><a href="index.html">Home</a><span>/</span><span>Imóveis</span></nav>
+      <h1 class="h-xl">Encontre um imóvel que <em>combina com você.</em></h1>
+      <p class="lead">Explore nossas oportunidades e descubra espaços que fazem sentido para seus planos.</p>
+    </div>
+  </section>
+
+  <div class="wrap catalog">
+    <form class="filters" id="filtros" aria-label="Filtros de busca">
+      <div class="filters__head">
+        <h2>Filtrar imóveis</h2>
+        <button type="button" class="filters__close" id="fechar-filtros" aria-label="Fechar filtros"><svg class="ic"><use href="#i-close"/></svg></button>
+      </div>
+
+      <div class="seg" role="radiogroup" aria-label="Finalidade">
+        <label><input type="radio" name="finalidade" value="todos" checked><span>Todos</span></label>
+        <label><input type="radio" name="finalidade" value="venda"><span>Comprar</span></label>
+        <label><input type="radio" name="finalidade" value="locacao"><span>Alugar</span></label>
+      </div>
+
+      <label class="field"><span>Código do imóvel</span><input name="codigo" placeholder="Ex.: RD5476"></label>
+      <label class="field"><span>Região</span><select name="regiao"><option value="">Todas</option></select></label>
+      <label class="field"><span>Bairro</span><select name="bairro"><option value="">Todos</option></select></label>
+      <label class="field"><span>Tipo de imóvel</span><select name="tipo"><option value="">Todos</option></select></label>
+
+      <fieldset class="field" style="border:0;padding:0;margin:0 0 16px"><legend class="sr-only">Quartos</legend><span>Quartos</span>
+        <div class="chips">
+          <label><input type="radio" name="quartos" value="" checked><span>Todos</span></label>
+          <label><input type="radio" name="quartos" value="1"><span>1+</span></label>
+          <label><input type="radio" name="quartos" value="2"><span>2+</span></label>
+          <label><input type="radio" name="quartos" value="3"><span>3+</span></label>
+          <label><input type="radio" name="quartos" value="4"><span>4+</span></label>
+        </div>
+      </fieldset>
+      <div class="field-2">
+        <label class="field"><span>Suítes</span><select name="suites"><option value="">Todas</option><option value="1">1+</option><option value="2">2+</option><option value="3">3+</option></select></label>
+        <label class="field"><span>Banheiros</span><select name="banheiros"><option value="">Todos</option><option value="1">1+</option><option value="2">2+</option><option value="3">3+</option></select></label>
+      </div>
+      <label class="field"><span>Vagas</span><select name="vagas"><option value="">Todas</option><option value="1">1+</option><option value="2">2+</option><option value="3">3+</option><option value="4">4+</option></select></label>
+      <div class="field-2">
+        <label class="field"><span>Preço mín.</span><select name="precoMin"><option value="">Sem mínimo</option><option value="300000">R$ 300 mil</option><option value="500000">R$ 500 mil</option><option value="800000">R$ 800 mil</option><option value="1500000">R$ 1,5 mi</option></select></label>
+        <label class="field"><span>Preço máx.</span><select name="precoMax"><option value="">Sem máximo</option><option value="500000">R$ 500 mil</option><option value="800000">R$ 800 mil</option><option value="1500000">R$ 1,5 mi</option><option value="3000000">R$ 3 mi</option></select></label>
+      </div>
+
+      <div class="filters__actions">
+        <button class="btn btn--dark" type="submit">Aplicar filtros</button>
+        <button class="btn btn--ghost" type="button" id="limpar">Limpar</button>
+      </div>
+      <p class="filters__note">Encontre opções que atendem às suas necessidades.</p>
+    </form>
+
+    <section aria-label="Resultados">
+      <div class="results-bar">
+        <p id="total" aria-live="polite"></p>
+        <div class="results-bar__r">
+          <button type="button" class="btn btn--ghost btn--sm" id="abrir-filtros"><svg class="ic"><use href="#i-filter"/></svg> Filtros</button>
+          <label class="sort"><span>Ordenar por</span>
+            <select id="ordem"><option value="recentes">Mais recentes</option><option value="menor">Menor preço</option><option value="maior">Maior preço</option></select>
+          </label>
+        </div>
+      </div>
+      <div class="cards" id="resultados"></div>
+      <div class="more"><button type="button" class="btn btn--ghost" id="mais" hidden>Carregar mais imóveis</button></div>
+    </section>
+  </div>
+</main>
+<script src="assets/js/data.js?v=20261113c"></script>
+<script src="assets/js/main.js?v=20261113c"></script>
+</body>
+</html>

@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Imóvel — Criterium Imobiliária</title>
+  <meta name="description" content="Conheça todos os detalhes deste imóvel e descubra as possibilidades que ele oferece para o seu próximo momento.">
+  <meta name="theme-color" content="#17181A">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css?v=20261113c">
+  <style>.hdr { background: rgba(23,24,26,.96); }</style>
+</head>
+<body data-page="imovel">
+<main>
+  <article class="pd" id="imovel"></article>
+
+  <section class="sec sec--sand">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <h2 class="h-display">Outras oportunidades <em>para você.</em></h2>
+        </div>
+        <a href="imoveis.html" class="btn btn--ghost">Ver todos os imóveis <svg class="ic"><use href="#i-arrow"/></svg></a>
+      </div>
+      <div class="cards cards--3" id="outros"></div>
+    </div>
+  </section>
+</main>
+
+<div class="lightbox" id="lightbox" hidden role="dialog" aria-modal="true" aria-label="Galeria de fotos">
+  <img id="lb-img" alt="">
+  <button class="lb-btn" id="lb-prev" aria-label="Foto anterior"><svg class="ic"><use href="#i-arrow-l"/></svg></button>
+  <button class="lb-btn" id="lb-next" aria-label="Próxima foto"><svg class="ic"><use href="#i-arrow"/></svg></button>
+  <button class="lb-btn" id="lb-close" aria-label="Fechar galeria"><svg class="ic"><use href="#i-close"/></svg></button>
+  <span id="lb-count"></span>
+</div>
+
+<script src="assets/js/data.js?v=20261113c"></script>
+<script src="assets/js/main.js?v=20261113c"></script>
+</body>
+</html>

@@ -1,0 +1,26 @@
+{
+  "name": "criterium-imobiliaria",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Site público + painel administrativo e CRM da Criterium Imobiliária",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node --watch server/index.js",
+    "migrate": "node server/scripts/migrate.js",
+    "criar-admin": "node server/scripts/criar-admin.js",
+    "importar-imoveis": "node server/scripts/importar-imoveis.js",
+    "test": "node --test --test-concurrency=1 server/test/*.test.js"
+  },
+  "dependencies": {
+    "@electric-sql/pglite": "^0.5.16",
+    "express": "^4.22.3",
+    "multer": "^2.5.0",
+    "nodemailer": "^10.5.0",
+    "pg": "^8.23.1",
+    "sharp": "^0.35.5"
+  }
+}
