@@ -479,3 +479,4 @@ label.btn input[hidden] { display: none; }
 .hp { position: absolute !important; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
 .alert-list { display: grid; gap: 10px; }
 .feed select.input { height: 30px; width: auto; min-width: 120px; padding: 0 26px 0 10px; font-size: 12.5px; appearance: none; -webkit-appearance: none; background: var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='none' stroke='%2376726B' stroke-width='1.5'%3E%3Cpath d='M1 1l4 4 4-4'/%3E%3C/svg%3E") no-repeat right 9px center; }
+.auth__art img { align-self: flex-start; width: auto; max-width: 220px; object-fit: contain; }
