@@ -13,13 +13,27 @@ const env = process.env;
 const bool = (v, d = false) => (v === undefined || v === '' ? d : ['1', 'true', 'sim', 'yes'].includes(String(v).toLowerCase()));
 const abs = p => (path.isAbsolute(p) ? p : path.join(ROOT, p));
 
+// Remove parâmetros de SSL da URL (ex.: ?sslmode=require&supa=...): o SSL é configurado em db.js,
+// e o "sslmode" da URL sobrescreveria essa configuração no driver pg.
+function limparUrlBanco(u) {
+  if (!u) return '';
+  try {
+    const url = new URL(u);
+    for (const k of ['sslmode', 'supa', 'sslrootcert', 'sslcert', 'sslkey']) url.searchParams.delete(k);
+    return url.toString();
+  } catch {
+    return u;
+  }
+}
+
 export const config = {
   port: Number(env.PORT || 3000),
   producao: env.NODE_ENV === 'production',
   publicUrl: (env.PUBLIC_URL || `http://localhost:${env.PORT || 3000}`).replace(/\/$/, ''),
   // Sem DATABASE_URL o sistema usa PGlite (PostgreSQL embutido) em DATA_DIR/pglite — ideal para desenvolvimento.
-  databaseUrl: env.DATABASE_URL || '',
-  databaseSsl: bool(env.DATABASE_SSL, false),
+  // POSTGRES_URL é o nome criado pela integração oficial Supabase ↔ Vercel (pooler de transações).
+  databaseUrl: limparUrlBanco(env.DATABASE_URL || env.POSTGRES_URL || ''),
+  databaseSsl: bool(env.DATABASE_SSL, /supabase\.(co|com)/.test(env.DATABASE_URL || env.POSTGRES_URL || '')),
   dataDir: abs(env.DATA_DIR || 'data'),
   uploadDir: abs(env.UPLOAD_DIR || path.join(env.DATA_DIR || 'data', 'uploads')),
   sessaoHoras: Number(env.SESSION_HOURS || 12),
