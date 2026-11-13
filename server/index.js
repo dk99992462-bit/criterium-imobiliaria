@@ -5,7 +5,7 @@
 import express from 'express';
 import path from 'node:path';
 import fs from 'node:fs';
-import { config, SITE_DIR, ADMIN_DIR } from './config.js';
+import { config, SITE_DIR, ADMIN_DIR, ROOT } from './config.js';
 import { conectar, migrar } from './db.js';
 import { tratarErros } from './lib/http.js';
 import { usaSupabase } from './lib/armazenamento.js';
@@ -96,8 +96,10 @@ export async function criarApp() {
 
   /* Site público */
   app.use(express.static(SITE_DIR, { extensions: ['html'], maxAge: config.producao ? '1h' : 0 }));
+  // 404 de verdade (status 404) para qualquer endereço inexistente; usa a versão otimizada do build se existir
+  const pagina404 = [path.join(ROOT, 'public', '404.html'), path.join(SITE_DIR, '404.html')].find(p => fs.existsSync(p));
   app.use((req, res) => {
-    if (req.accepts('html')) return res.status(404).sendFile(path.join(SITE_DIR, '404.html'));
+    if (req.accepts('html') && pagina404) return res.status(404).set('Cache-Control', 'public, max-age=0, s-maxage=3600').sendFile(pagina404);
     res.status(404).type('text/plain').send('Não encontrado.');
   });
 

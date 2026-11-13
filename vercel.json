@@ -8,7 +8,7 @@
     "api/index.js": {
       "memory": 1024,
       "maxDuration": 60,
-      "includeFiles": "{server/migrations/**,server/seed/**,site/assets/js/data.js,site/assets/img/imoveis/**}"
+      "includeFiles": "{server/migrations/**,server/seed/**,site/assets/js/data.js,site/404.html,public/404.html,site/assets/img/imoveis/**}"
     }
   },
   "rewrites": [
@@ -17,7 +17,8 @@
     { "source": "/assets/js/data.js", "destination": "/api" },
     { "source": "/robots.txt", "destination": "/api" },
     { "source": "/sitemap.xml", "destination": "/api" },
-    { "source": "/llms.txt", "destination": "/api" }
+    { "source": "/llms.txt", "destination": "/api" },
+    { "source": "/(.*)", "destination": "/api" }
   ],
   "redirects": [
     { "source": "/admin", "destination": "/admin/", "permanent": false }
