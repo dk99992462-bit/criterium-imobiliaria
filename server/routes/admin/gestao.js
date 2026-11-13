@@ -11,6 +11,7 @@ import { enviarEmail, emailConfigurado } from '../../lib/email.js';
 import { config } from '../../config.js';
 import { serieMensal } from './dashboard.js';
 import { situacaoOriginais, importarOriginal } from '../../lib/importacao.js';
+import { regravarComCache } from '../../lib/armazenamento.js';
 
 const r = express.Router();
 const TZ = 'America/Sao_Paulo';
@@ -129,6 +130,19 @@ r.post('/importacao/:codigo', exigirAdmin, rota(async (req, res) => {
   }
   if (feito) await registrarAtividade(req.usuario, 'criar', 'imovel', feito.id, `Importou do site antigo o imóvel ${feito.codigo} — ${feito.titulo} (${feito.fotos} fotos)`);
   res.json({ ok: true, importado: feito });
+}));
+
+/* ---------- Manutenção: corrige o cabeçalho de cache das fotos já enviadas (em lotes) ---------- */
+r.post('/manutencao/cache-fotos', exigirAdmin, rota(async (req, res) => {
+  const desde = Math.max(0, Number(req.query.desde) || 0);
+  const fotos = await db.many('select id, imovel_id, arquivo from imovel_fotos where id > $1 order by id limit 15', [desde]);
+  let regravadas = 0;
+  for (const f of fotos) {
+    for (const t of ['720', '1600']) {
+      if (await regravarComCache(`imoveis/${f.imovel_id}/${f.arquivo}-${t}.webp`)) regravadas++;
+    }
+  }
+  res.json({ processadas: fotos.length, regravadas, proximo: fotos.length ? fotos.at(-1).id : null });
 }));
 
 /* ---------- Equipe (para escolher responsável) ---------- */

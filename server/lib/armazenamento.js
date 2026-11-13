@@ -41,10 +41,21 @@ export async function salvarArquivo(caminho, buffer, tipo = 'image/webp') {
   await garantirBucket();
   const r = await fetch(`${SB_URL}/storage/v1/object/${BUCKET}/${caminho}`, {
     method: 'POST',
-    headers: cab({ 'Content-Type': tipo, 'x-upsert': 'true', 'cache-control': '31536000' }),
+    // nomes de arquivo são aleatórios e nunca reaproveitados: cache de 1 ano é seguro
+    headers: cab({ 'Content-Type': tipo, 'x-upsert': 'true', 'cache-control': 'max-age=31536000' }),
     body: buffer
   });
   if (!r.ok) throw new Error(`Falha ao salvar a foto (${r.status}): ${(await r.text()).slice(0, 200)}`);
+}
+
+/* Regrava um arquivo já existente (mesmo conteúdo) para atualizar o cabeçalho de cache */
+export async function regravarComCache(caminho) {
+  if (!usaSupabase()) return false;
+  const atual = await fetch(urlPublica(caminho), { cache: 'no-store' });
+  if (!atual.ok) return false;
+  if (/max-age=31536000/.test(atual.headers.get('cache-control') || '')) return false;
+  await salvarArquivo(caminho, Buffer.from(await atual.arrayBuffer()), atual.headers.get('content-type') || 'image/webp');
+  return true;
 }
 
 export async function removerArquivos(caminhos) {

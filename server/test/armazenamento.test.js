@@ -29,6 +29,7 @@ test('fotos vão para o Supabase Storage com a chave só no servidor', async () 
   assert.equal(uploads.length, 2);
   assert.ok(uploads.every(u => u.metodo === 'POST' && u.headers['Content-Type'] === 'image/webp'));
   assert.ok(uploads.every(u => u.headers.Authorization === 'Bearer chave-de-teste'));
+  assert.ok(uploads.every(u => u.headers['cache-control'] === 'max-age=31536000'));
   assert.ok(uploads.some(u => u.url.endsWith(`${f.arquivo}-1600.webp`)) && uploads.some(u => u.url.endsWith(`${f.arquivo}-720.webp`)));
   // bucket "já existe" não é erro
   assert.ok(chamadas.some(c => c.url.endsWith('/storage/v1/bucket')));
