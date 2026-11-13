@@ -12,6 +12,62 @@ import { registrarAtividade } from '../../lib/registros.js';
 
 const r = express.Router();
 
+/* ---------- Primeiro acesso ----------
+ * Enquanto não existe nenhum usuário, o painel permite criar o primeiro administrador.
+ * Para impedir que um estranho faça isso antes do dono, é exigido um código de uso único
+ * que o servidor escreve apenas nos registros (logs) da hospedagem — só quem acessa a conta vê.
+ */
+const SETUP = 'primeiro_acesso';
+const semUsuarios = async () => !(await db.one('select exists(select 1 from usuarios) as e')).e;
+
+async function garantirCodigoSetup() {
+  const atual = await db.one('select valor from configuracoes where chave = $1', [SETUP]);
+  if (atual && new Date(atual.valor.expira) > new Date()) return;
+  const codigo = tokenAleatorio(6).replace(/[^a-zA-Z0-9]/g, 'x').slice(0, 8).toUpperCase();
+  await db.query(
+    `insert into configuracoes (chave, valor) values ($1, $2::jsonb)
+     on conflict (chave) do update set valor = excluded.valor, atualizado_em = now()`,
+    [SETUP, JSON.stringify({ hash: sha256(codigo), expira: new Date(Date.now() + 24 * 3600_000).toISOString() })]
+  );
+  console.log(`[primeiro-acesso] Código para criar o primeiro administrador: ${codigo} (válido por 24 h)`);
+}
+
+r.get('/situacao', rota(async (_req, res) => {
+  const vazio = await semUsuarios();
+  if (vazio) await garantirCodigoSetup();
+  res.json({ primeiroAcesso: vazio });
+}));
+
+r.post('/primeiro-acesso', rota(async (req, res) => {
+  const lim = await limitar({ chave: `setup:${req.ip}`, max: 8, janelaMs: 30 * 60_000 });
+  if (lim.bloqueado) throw erro(429, `Muitas tentativas. Aguarde ${lim.minutos} min.`);
+  if (!(await semUsuarios())) throw erro(403, 'O primeiro administrador já foi criado. Entre com e-mail e senha.');
+  const d = validar(req.body, {
+    codigo: { tipo: 'texto', obrigatorio: true, max: 20, msg: 'Informe o código de configuração.' },
+    nome: { tipo: 'texto', obrigatorio: true, min: 2, max: 120, msg: 'Informe seu nome.' },
+    email: { tipo: 'email', obrigatorio: true, msg: 'Informe seu e-mail.' },
+    senha: { tipo: 'texto', obrigatorio: true, max: 128, msg: 'Crie uma senha.' }
+  });
+  const fraca = validarForcaSenha(d.senha);
+  if (fraca) throw erro(400, fraca, { senha: fraca });
+  const s = await db.one('select valor from configuracoes where chave = $1', [SETUP]);
+  if (!s || new Date(s.valor.expira) < new Date() || sha256(d.codigo.trim().toUpperCase()) !== s.valor.hash) {
+    throw erro(400, 'Código inválido ou expirado. Confira nos registros (Logs) da hospedagem.', { codigo: 'Código inválido ou expirado.' });
+  }
+  const u = await db.tx(async q => {
+    const { rows: [ex] } = await q.query('select exists(select 1 from usuarios) as e');
+    if (ex.e) throw erro(403, 'O primeiro administrador já foi criado.');
+    const { rows: [novo] } = await q.query(
+      `insert into usuarios (nome, email, senha_hash, papel) values ($1, $2, $3, 'admin') returning id, nome, email, papel`,
+      [d.nome, d.email, await hashSenha(d.senha)]);
+    await q.query('delete from configuracoes where chave = $1', [SETUP]);
+    return novo;
+  });
+  await criarSessao(u.id, req, res);
+  await registrarAtividade(u, 'criar', 'usuario', u.id, `${u.nome} criou o primeiro acesso de administrador`);
+  res.status(201).json({ usuario: u });
+}));
+
 r.post('/login', rota(async (req, res) => {
   const { email, senha } = validar(req.body, {
     email: { tipo: 'email', obrigatorio: true, msg: 'Informe seu e-mail.' },

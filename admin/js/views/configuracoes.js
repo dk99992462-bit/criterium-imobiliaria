@@ -1,5 +1,5 @@
 /* Configurações do site (somente administrador) */
-import { get, put, enviarArquivos } from '../api.js';
+import { get, post, put, enviarArquivos } from '../api.js';
 import { $, esc, ic, carregando, lerForm, mostrarErros, comBotao, toast } from '../ui.js';
 import { estado } from '../app.js';
 
@@ -46,6 +46,11 @@ export async function telaConfiguracoes() {
           <section class="card"><div class="form-sec"><h3>Exibição no site</h3>
             <label class="switch"><span class="switch__txt"><b>Mostrar vendidos e alugados</b><small>Ligado: continuam no site com o selo "Vendido" ou "Alugado". Desligado: saem do site automaticamente.</small></span><input type="checkbox" name="exibir_negociados" ${c.exibir_negociados ? 'checked' : ''}></label>
           </div></section>
+          <section class="card" id="importacao" hidden><div class="form-sec"><h3>Imóveis do site antigo</h3>
+            <p>Traga para o sistema os imóveis que estavam no site anterior, com fotos. Os que já existem são ignorados.</p>
+            <ul class="feed" id="imp-lista"></ul>
+            <button type="button" class="btn btn--dark btn--block mt" id="imp-btn">${ic('download')} Importar imóveis</button>
+          </div></section>
           <section class="card"><div class="form-sec"><h3>E-mails do sistema</h3>
             <p>${c._emailConfigurado ? `${ic('check')} Envio de e-mail configurado no servidor.` : 'O envio de e-mails (recuperação de senha e avisos) ainda não foi configurado no servidor. Veja o arquivo LEIA-ME, seção "E-mail".'}</p>
           </div></section>
@@ -53,6 +58,28 @@ export async function telaConfiguracoes() {
       </div>
       <div class="savebar"><span class="savebar__info">As mudanças aparecem no site em até 1 minuto.</span><button class="btn btn--dark">${ic('check')} Salvar configurações</button></div>
     </form>`;
+
+  /* Importação dos imóveis do site antigo */
+  const desenharImportacao = lista => {
+    $('#importacao').hidden = !lista.length;
+    const faltam = lista.filter(i => !i.importado);
+    $('#imp-lista').innerHTML = lista.map(i => `<li data-cod="${esc(i.codigo)}"><span class="feed__main"><b>${esc(i.codigo)} — ${esc(i.titulo)}</b><small>${i.fotos} fotos</small></span><span class="badge ${i.importado ? 'badge--ok' : 'badge--muted'}">${i.importado ? 'Importado' : 'Pendente'}</span></li>`).join('');
+    $('#imp-btn').hidden = !faltam.length;
+    $('#imp-btn').innerHTML = `${ic('download')} Importar ${faltam.length} imóvel(is)`;
+    return faltam;
+  };
+  let faltam = [];
+  get('/importacao').then(l => { faltam = desenharImportacao(l); }).catch(() => {});
+  $('#imp-btn').addEventListener('click', e => comBotao(e.currentTarget, async () => {
+    for (const i of faltam) {
+      const li = $(`[data-cod="${CSS.escape(i.codigo)}"] .badge`);
+      if (li) { li.className = 'badge badge--warn'; li.textContent = 'Importando…'; }
+      try { await post(`/importacao/${encodeURIComponent(i.codigo)}`); }
+      catch (err) { toast(err.message, 'erro'); break; }
+    }
+    faltam = desenharImportacao(await get('/importacao'));
+    if (!faltam.length) toast('Imóveis importados e publicados no site.');
+  }));
 
   const form = $('#f-config');
   form.addEventListener('submit', async e => {

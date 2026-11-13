@@ -1,5 +1,5 @@
 /* Login, recuperação e redefinição de senha */
-import { post } from '../api.js';
+import { get, post } from '../api.js';
 import { $, esc, ic, lerForm, mostrarErros, limparErros, comBotao } from '../ui.js';
 import { aposLogin } from '../app.js';
 
@@ -39,7 +39,11 @@ function ligarVerSenha(raiz) {
   }));
 }
 
-export function telaLogin(destino = '#/') {
+export async function telaLogin(destino = '#/') {
+  try {
+    const s = await get('/auth/situacao', { silencioso: true });
+    if (s.primeiroAcesso) return telaPrimeiroAcesso();
+  } catch { /* segue para o login normal */ }
   moldura(`
     <h1>Entrar no painel</h1>
     <p>Use o e-mail e a senha cadastrados pelo administrador.</p>
@@ -66,6 +70,35 @@ export function telaLogin(destino = '#/') {
         f.elements.senha.value = '';
         f.elements.senha.focus();
       }
+    });
+  });
+}
+
+function telaPrimeiroAcesso() {
+  moldura(`
+    <h1>Primeiro acesso</h1>
+    <p>Ainda não há administradores. Crie o seu acesso para começar a usar o painel.</p>
+    <div class="alert alert--info">${ic('shield')}<span>Por segurança, é preciso o <b>código de configuração</b> que aparece nos registros da hospedagem (Vercel → projeto → <b>Logs</b>, procure por "primeiro-acesso").</span></div>
+    <form id="f-setup" novalidate>
+      <label class="field"><span>Código de configuração</span><input name="codigo" autocomplete="off" required maxlength="20" autofocus></label>
+      <label class="field"><span>Seu nome</span><input name="nome" autocomplete="name" required maxlength="120"></label>
+      <label class="field"><span>E-mail de acesso</span><input type="email" name="email" autocomplete="username" required></label>
+      ${campoSenha('senha', 'Crie uma senha', 'new-password')}
+      ${campoSenha('repete', 'Repita a senha', 'new-password')}
+      <button class="btn btn--dark btn--block" type="submit">Criar acesso e entrar ${ic('arrow')}</button>
+    </form>
+    <p class="auth__foot">Use pelo menos 8 caracteres, com letras e números. Este formulário some depois que o primeiro administrador é criado.</p>`);
+  const f = $('#f-setup');
+  ligarVerSenha(f);
+  f.addEventListener('submit', async e => {
+    e.preventDefault();
+    const d = lerForm(f);
+    if (d.senha !== d.repete) return mostrarErros(f, { message: 'As senhas não conferem.', campos: { repete: 'Digite a mesma senha nos dois campos.' } });
+    await comBotao(f.querySelector('button[type=submit]'), async () => {
+      try {
+        const r = await post('/auth/primeiro-acesso', { codigo: d.codigo, nome: d.nome, email: d.email, senha: d.senha });
+        aposLogin(r.usuario, '#/configuracoes');
+      } catch (err) { mostrarErros(f, err); }
     });
   });
 }

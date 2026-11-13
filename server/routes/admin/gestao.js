@@ -9,7 +9,8 @@ import { lerConfiguracoes, invalidarConfiguracoes } from '../../lib/site.js';
 import { salvarLogo } from '../../lib/imagens.js';
 import { enviarEmail, emailConfigurado } from '../../lib/email.js';
 import { config } from '../../config.js';
-import { serieDiaria, serieMensal } from './dashboard.js';
+import { serieMensal } from './dashboard.js';
+import { situacaoOriginais, importarOriginal } from '../../lib/importacao.js';
 
 const r = express.Router();
 const TZ = 'America/Sao_Paulo';
@@ -112,6 +113,22 @@ r.get('/cep/:cep', rota(async (req, res) => {
   if (!j || j.erro) throw erro(404, 'CEP não encontrado.');
   res.set('Cache-Control', 'private, max-age=86400');
   res.json({ rua: j.logradouro || '', bairro: j.bairro || '', cidade: j.localidade || '', uf: j.uf || '' });
+}));
+
+/* ---------- Importar imóveis do site antigo (um por vez, por causa do tempo de execução) ---------- */
+r.get('/importacao', exigirAdmin, rota(async (_req, res) => {
+  res.json(await situacaoOriginais());
+}));
+
+r.post('/importacao/:codigo', exigirAdmin, rota(async (req, res) => {
+  let feito;
+  try {
+    feito = await importarOriginal(req.params.codigo);
+  } catch (e) {
+    throw erro(400, `Não foi possível importar ${req.params.codigo}: ${e.message}`);
+  }
+  if (feito) await registrarAtividade(req.usuario, 'criar', 'imovel', feito.id, `Importou do site antigo o imóvel ${feito.codigo} — ${feito.titulo} (${feito.fotos} fotos)`);
+  res.json({ ok: true, importado: feito });
 }));
 
 /* ---------- Equipe (para escolher responsável) ---------- */
