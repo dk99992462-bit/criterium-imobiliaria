@@ -18,6 +18,7 @@ import rotasImoveis from './routes/admin/imoveis.js';
 import rotasClientes from './routes/admin/clientes.js';
 import rotasConsultas from './routes/admin/consultas.js';
 import rotasGestao from './routes/admin/gestao.js';
+import rotasSeo from './routes/seo.js';
 
 export async function criarApp() {
   if (config.serverless && (!config.databaseUrl || !usaSupabase())) {
@@ -69,10 +70,15 @@ export async function criarApp() {
     try {
       const c = configPublica(await lerConfiguracoes());
       const base = fs.readFileSync(path.join(SITE_DIR, 'assets/js/data.js'), 'utf8');
-      res.type('application/javascript').set('Cache-Control', 'no-cache')
+      // Guardado na CDN por 60 s: a página não espera o servidor a cada visita.
+      // Mudanças em Configurações aparecem no site em até 1 minuto.
+      res.type('application/javascript').set('Cache-Control', 'public, max-age=0, s-maxage=60, stale-while-revalidate=86400')
         .send(`${base}\nObject.assign(window.CRITERIUM, ${JSON.stringify(c).replace(/</g, '\\u003c')}, { api: '/api/public' });\n`);
     } catch (e) { next(e); }
   });
+
+  /* SEO e arquivos para buscadores e IA (gerados com os imóveis publicados) */
+  app.use(rotasSeo);
 
   /* Fotos enviadas pelo painel (nomes aleatórios, cache longo) */
   app.use('/media', express.static(config.uploadDir, { immutable: true, maxAge: '365d', index: false, dotfiles: 'deny' }));
@@ -83,7 +89,7 @@ export async function criarApp() {
     res.set({
       'Cache-Control': 'no-cache',
       'X-Robots-Tag': 'noindex, nofollow',
-      'Content-Security-Policy': "default-src 'self'; img-src 'self' data: blob: https:; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; script-src 'self'; connect-src 'self'; frame-src https://maps.google.com https://www.google.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
+      'Content-Security-Policy': "default-src 'self'; img-src 'self' data: blob: https:; style-src 'self'; font-src 'self'; script-src 'self'; connect-src 'self'; frame-src https://maps.google.com https://www.google.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
     });
     next();
   }, express.static(ADMIN_DIR, { index: 'index.html' }));
@@ -91,8 +97,8 @@ export async function criarApp() {
   /* Site público */
   app.use(express.static(SITE_DIR, { extensions: ['html'], maxAge: config.producao ? '1h' : 0 }));
   app.use((req, res) => {
-    if (req.accepts('html')) return res.status(404).sendFile(path.join(SITE_DIR, 'index.html'));
-    res.status(404).end();
+    if (req.accepts('html')) return res.status(404).sendFile(path.join(SITE_DIR, '404.html'));
+    res.status(404).type('text/plain').send('Não encontrado.');
   });
 
   app.use(tratarErros);

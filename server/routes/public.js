@@ -10,8 +10,12 @@ import { registrarContato } from '../lib/leads.js';
 
 const r = express.Router();
 
+/* Cache na CDN da Vercel: respostas iguais para todos ficam guardadas por alguns segundos
+   (s-maxage) e são atualizadas em segundo plano (stale-while-revalidate). O navegador sempre revalida. */
+const CDN = s => `public, max-age=0, s-maxage=${s}, stale-while-revalidate=300`;
+
 r.get('/config', rota(async (_req, res) => {
-  res.set('Cache-Control', 'public, max-age=60');
+  res.set('Cache-Control', CDN(60));
   res.json(configPublica(await lerConfiguracoes()));
 }));
 
@@ -22,7 +26,7 @@ r.get('/filtros', rota(async (_req, res) => {
   const col = async campo => (await db.many(
     `select distinct ${campo} as v from imoveis i where ${vis} and coalesce(${campo}, '') <> '' order by 1`
   )).map(x => x.v);
-  res.set('Cache-Control', 'public, max-age=60');
+  res.set('Cache-Control', CDN(60));
   res.json({ regioes: await col('i.regiao'), bairros: await col('i.bairro'), tipos: await col('i.tipo') });
 }));
 
@@ -58,7 +62,7 @@ r.get('/imoveis', rota(async (req, res) => {
     f.params
   );
   const fotos = await fotosDe(rows.map(x => x.id));
-  res.set('Cache-Control', 'no-cache');
+  res.set('Cache-Control', CDN(30));
   res.json({ total, pagina, porPagina, itens: rows.map(i => cardPublico(i, fotos.get(i.id))) });
 }));
 
@@ -75,7 +79,8 @@ r.get('/imoveis/:codigo', rota(async (req, res) => {
     previa = true;
   }
   const fotos = (await fotosDe([i.id])).get(i.id) || [];
-  res.set('Cache-Control', 'no-cache');
+  // a pré-visualização do painel nunca pode ficar no cache compartilhado
+  res.set('Cache-Control', previa ? 'private, no-store' : CDN(30));
   res.json({ ...detalhePublico(i, fotos), previa });
 }));
 

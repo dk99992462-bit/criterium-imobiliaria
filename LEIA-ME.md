@@ -206,3 +206,13 @@ Em uma VPS (ou Render/Railway com disco), rode `npm start` com Node 20+. Sem as 
 - As fotos institucionais do site (hero, "sobre" etc.) ainda são do Unsplash e estão em `site/assets/js/data.js` → `img`. Troque por fotos próprias da Criterium.
 - As fotos antigas em `site/assets/img/imoveis/` só servem para a importação inicial. Depois de importar, podem ser apagadas.
 - O arquivo `.env` deste computador tem um acesso de **teste** (`admin@teste.local`) que só existe no banco local `data/`. Ele não vai para produção.
+
+---
+
+## 9. Desempenho, acessibilidade e SEO técnico
+
+- **Imagens do site** em `site/assets/img/site/` (AVIF + WebP, várias larguras), declaradas no HTML com `<picture>`/`srcset`/`sizes` e `width`/`height`. Fundos (`.bg-casa`, `.bg-predio`…) ficam no `style.css` com `image-set()`. O hero tem um recorte em retrato para celular (`hero-m-*`). Cache de 1 ano: **ao trocar uma foto, use um nome novo**.
+- **LCP da Home:** a foto do hero está no HTML com `fetchpriority="high"` e `<link rel="preload">` no `<head>`; as fotos dos imóveis têm `preconnect` para o Supabase.
+- **Sem bloqueio de renderização:** o build (`npm run build`) minifica o CSS e o **embute em cada página**; a fonte Inter Tight é servida pelo próprio site (`assets/fonts`, `font-display: swap`, pré-carregada); scripts com `defer`; `main.js` minificado e versionado pelo hash do conteúdo.
+- **Cache:** imagens, fontes e `main.js` com `max-age=31536000, immutable` (`vercel.json`); `data.js` e a API pública com cache curto na CDN (`s-maxage` 30–60 s) — mudanças feitas no painel aparecem no site em até 1 minuto.
+- **SEO/IA:** `robots.txt`, `sitemap.xml` (com os imóveis publicados) e `llms.txt` (formato llmstxt.org) são gerados pelo servidor com o `PUBLIC_URL`; endereços inexistentes respondem 404 com a página `404.html`.

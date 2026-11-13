@@ -13,7 +13,7 @@ import { telaConfiguracoes } from './views/configuracoes.js';
 import { telaUsuarios } from './views/usuarios.js';
 
 export const estado = { usuario: null, site: null, naoLidas: 0 };
-const LOGO_PADRAO = 'https://criteriumimobiliaria.com.br/wp-content/uploads/2023/02/logotipo-criterium.webp';
+const LOGO_PADRAO = '/assets/img/site/logo-criterium.webp';
 
 /* ---------- Rotas ---------- */
 const ROTAS = [

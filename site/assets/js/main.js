@@ -57,7 +57,7 @@
   const header = `
   <header class="hdr" id="hdr">
     <div class="hdr__in wrap">
-      <a href="index.html" class="hdr__logo" aria-label="Criterium Imobiliária — página inicial"><img src="${C.logo}" alt="Criterium Imobiliária" width="917" height="272"></a>
+      <a href="index.html" class="hdr__logo" aria-label="Criterium Imobiliária — página inicial"><img src="${C.logo}" alt="Criterium Imobiliária" width="400" height="119"></a>
       <nav class="hdr__nav" aria-label="Principal">
         ${nav.map(([h, t, k]) => `<a href="${h}" ${k === navActive ? 'aria-current="page"' : ''}>${t}</a>`).join('')}
       </nav>
@@ -70,7 +70,7 @@
   </header>
   <div class="drawer" id="drawer" aria-hidden="true">
     <div class="drawer__top wrap">
-      <img src="${C.logo}" alt="" class="drawer__logo">
+      <img src="${C.logo}" alt="" class="drawer__logo" width="400" height="119" loading="lazy">
       <button class="drawer__close" aria-label="Fechar menu">${ic('close')}</button>
     </div>
     <nav class="drawer__nav wrap">
@@ -105,7 +105,7 @@
     <div class="wrap">
       <div class="ftr__top">
         <div class="ftr__brand">
-          <img src="${C.logo}" alt="Criterium Imobiliária" class="ftr__logo" loading="lazy">
+          <img src="${C.logo}" alt="Criterium Imobiliária" class="ftr__logo" width="400" height="119" loading="lazy">
           <p>${C.slogan || 'Há mais de 40 anos conectando pessoas a novas possibilidades no mercado imobiliário.'}</p>
           <div class="ftr__social">
             ${[['instagram', 'insta', 'Instagram'], ['facebook', 'fb', 'Facebook'], ['linkedin', 'linkedin', 'LinkedIn'], ['youtube', 'yt', 'YouTube']]
@@ -114,17 +114,17 @@
           </div>
         </div>
         <div class="ftr__col">
-          <h4>Navegação</h4>
+          <h2>Navegação</h2>
           <a href="index.html">Home</a><a href="imoveis.html">Imóveis</a><a href="sobre.html">Sobre nós</a><a href="contato.html">Fale conosco</a><a href="area-do-cliente.html">Área do cliente</a>
         </div>
         <div class="ftr__col">
-          <h4>Contato</h4>
+          <h2>Contato</h2>
           <a href="${C.phoneHref}">${C.phone}</a>
           <a href="mailto:${C.emailVendas}">${C.emailVendas}</a>
           ${C.emailLocacao ? `<a href="mailto:${C.emailLocacao}">${C.emailLocacao}</a>` : ''}
         </div>
         <div class="ftr__col">
-          <h4>Endereço</h4>
+          <h2>Endereço</h2>
           <p>${C.addressStreet || ''}<br>${C.addressDistrict ? C.addressDistrict + ', ' : ''}${C.addressCity || 'São Paulo'} — ${C.addressUf || 'SP'}${C.cep ? '<br>CEP ' + C.cep : ''}</p>
           <p class="ftr__muted">${C.hours}</p>
         </div>
@@ -162,7 +162,7 @@
     return `
     <article class="card reveal">
       <a href="${url}" class="card__media">
-        ${im.foto ? `<img src="${esc(im.foto)}" alt="${esc(im.titulo)}" loading="lazy">` : ''}
+        ${im.foto ? `<img src="${esc(im.foto)}" alt="${esc(im.titulo)}" width="720" height="540" loading="lazy" decoding="async">` : ''}
         <span class="tag">${label(im.finalidade)}</span>
         ${STATUS_TAG[im.status] ? `<span class="tag tag--status">${STATUS_TAG[im.status]}</span>` : ''}
         <span class="card__code">Cód. ${esc(im.id)}</span>
@@ -353,7 +353,9 @@
           <p class="pd-lead">Conheça todos os detalhes deste imóvel e descubra as possibilidades que ele oferece para o seu próximo momento.</p>
         </div>
         ${fotos.length ? `<div class="gallery">
-          ${fotos.slice(0, 5).map((f, i) => `<button class="gallery__item ${i === 0 ? 'is-main' : ''}" data-idx="${i}" aria-label="Ampliar foto ${i + 1}"><img src="${esc(f)}" alt="${esc(im.titulo)} — foto ${i + 1}" ${i ? 'loading="lazy"' : 'fetchpriority="high"'}></button>`).join('')}
+          ${fotos.slice(0, 5).map((f, i) => `<button class="gallery__item ${i === 0 ? 'is-main' : ''}" data-idx="${i}" aria-label="Ampliar foto ${i + 1}">${i
+            ? `<img src="${esc(im.fotosCard[i] || f)}" alt="${esc(im.titulo)} — foto ${i + 1}" width="720" height="540" loading="lazy" decoding="async">`
+            : `<img src="${esc(f)}" srcset="${esc(im.fotosCard[0] || f)} 720w, ${esc(f)} 1600w" sizes="(max-width: 980px) 100vw, 60vw" alt="${esc(im.titulo)} — foto 1" width="1600" height="1200" fetchpriority="high">`}</button>`).join('')}
           <button class="gallery__all btn btn--light btn--sm" data-idx="0">${ic('expand')} Ver ${fotos.length === 1 ? 'a foto' : `as ${fotos.length} fotos`}</button>
         </div>` : ''}
         <div class="pd-grid">
@@ -445,10 +447,6 @@
   /* ---------- Links dinâmicos de WhatsApp / contato ---------- */
   $$('[data-wa]').forEach(a => { a.href = wa(a.dataset.wa || undefined); a.target = '_blank'; a.rel = 'noopener'; });
   $$('[data-area-cliente]').forEach(a => { a.href = C.areaCliente; a.target = '_blank'; a.rel = 'noopener'; });
-  $$('[data-img]').forEach(el => {
-    const src = C.img[el.dataset.img];
-    if (el.tagName === 'IMG') el.src = src; else el.style.backgroundImage = `url("${src}")`;
-  });
   $$('[data-tel]').forEach(a => { a.href = C.phoneHref; a.textContent = C.phone; });
   $$('[data-email]').forEach(a => { const v = C[a.dataset.email]; if (v) { a.href = 'mailto:' + v; a.textContent = v; } else a.closest('.channel')?.remove(); });
   $$('[data-endereco]').forEach(el => { el.textContent = C.address; });

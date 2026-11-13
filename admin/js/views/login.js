@@ -3,7 +3,7 @@ import { get, post } from '../api.js';
 import { $, esc, ic, lerForm, mostrarErros, limparErros, comBotao } from '../ui.js';
 import { aposLogin } from '../app.js';
 
-const LOGO = 'https://criteriumimobiliaria.com.br/wp-content/uploads/2023/02/logotipo-criterium.webp';
+const LOGO = '/assets/img/site/logo-criterium.webp';
 
 function moldura(conteudo) {
   document.title = 'Entrar — Painel Criterium';

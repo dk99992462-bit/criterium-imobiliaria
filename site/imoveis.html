@@ -6,14 +6,15 @@
   <title>Imóveis à venda e para alugar em São Paulo — Criterium Imobiliária</title>
   <meta name="description" content="Encontre um imóvel que combina com você. Casas, sobrados e apartamentos para comprar ou alugar em São Paulo, com filtros por região, bairro, quartos e preço.">
   <meta name="theme-color" content="#17181A">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="preload" href="/assets/fonts/inter-tight-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" as="image" type="image/avif" media="(max-width: 640px)" href="/assets/img/site/casa-640.avif" fetchpriority="high">
+  <link rel="preload" as="image" type="image/avif" media="(min-width: 641px) and (max-width: 1439px)" href="/assets/img/site/casa-1200.avif" fetchpriority="high">
+  <link rel="preload" as="image" type="image/avif" media="(min-width: 1440px)" href="/assets/img/site/casa-1920.avif" fetchpriority="high">
   <link rel="stylesheet" href="assets/css/style.css?v=20261113c">
 </head>
 <body data-page="imoveis">
 <main>
-  <section class="phero phero--img" data-img="casa">
+  <section class="phero phero--img bg-casa">
     <div class="wrap">
       <nav class="crumbs" aria-label="Você está em"><a href="index.html">Home</a><span>/</span><span>Imóveis</span></nav>
       <h1 class="h-xl">Encontre um imóvel que <em>combina com você.</em></h1>
@@ -80,7 +81,7 @@
     </section>
   </div>
 </main>
-<script src="assets/js/data.js?v=20261113c"></script>
-<script src="assets/js/main.js?v=20261113c"></script>
+<script src="assets/js/data.js?v=20261113c" defer></script>
+<script src="assets/js/main.js?v=20261113c" defer></script>
 </body>
 </html>

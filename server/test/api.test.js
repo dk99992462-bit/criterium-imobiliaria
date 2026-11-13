@@ -242,3 +242,29 @@ test('excluir imóvel (admin) remove fotos e mantém o histórico de consultas',
   assert.equal(k.imovel_codigo, codigo);
   assert.ok(!fs.existsSync(path.join(tmp, 'uploads', 'imoveis', String(imovelId))));
 });
+
+test('SEO: robots.txt, sitemap.xml, llms.txt, 404 real e cache da CDN', async () => {
+  const robots = await fetch(base + '/robots.txt');
+  assert.equal(robots.status, 200);
+  assert.match(robots.headers.get('content-type'), /text\/plain/);
+  const tr = await robots.text();
+  assert.match(tr, /^User-agent: \*/m);
+  assert.match(tr, /^Disallow: \/admin\//m);
+  assert.match(tr, /^Sitemap: https?:\/\/.+\/sitemap\.xml$/m);
+
+  const sm = await fetch(base + '/sitemap.xml');
+  assert.match(sm.headers.get('content-type'), /xml/);
+  assert.match(await sm.text(), /<urlset xmlns="http:\/\/www\.sitemaps\.org\/schemas\/sitemap\/0\.9">/);
+
+  const llms = await (await fetch(base + '/llms.txt')).text();
+  assert.match(llms, /^# .+\n\n> .+/);          // H1 + resumo em citação (llmstxt.org)
+  assert.match(llms, /^## Imóveis disponíveis$/m);
+
+  const nada = await fetch(base + '/ai-catalog.json', { headers: { Accept: 'text/html' } });
+  assert.equal(nada.status, 404);
+
+  const lista = await fetch(base + '/api/public/imoveis');
+  assert.match(lista.headers.get('cache-control'), /s-maxage=30/);
+  const dados = await fetch(base + '/assets/js/data.js');
+  assert.match(dados.headers.get('cache-control'), /s-maxage=60/);
+});

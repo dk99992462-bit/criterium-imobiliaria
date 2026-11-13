@@ -6,14 +6,14 @@
   <title>Sobre nós — Criterium Imobiliária, mais de 40 anos de história</title>
   <meta name="description" content="Mais de 40 anos construindo relações e realizando negócios. Conheça a história, o compromisso e os valores da Criterium Imobiliária.">
   <meta name="theme-color" content="#17181A">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="preload" href="/assets/fonts/inter-tight-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" as="image" type="image/avif" media="(max-width: 640px)" href="/assets/img/site/interior-960.avif" fetchpriority="high">
+  <link rel="preload" as="image" type="image/avif" media="(min-width: 641px)" href="/assets/img/site/interior-1600.avif" fetchpriority="high">
   <link rel="stylesheet" href="assets/css/style.css?v=20261113c">
 </head>
 <body data-page="sobre">
 <main>
-  <section class="phero phero--img" data-img="interior">
+  <section class="phero phero--img bg-interior">
     <div class="wrap">
       <nav class="crumbs" aria-label="Você está em"><a href="index.html">Home</a><span>/</span><span>Sobre nós</span></nav>
       <h1 class="h-xl">Mais de 40 anos construindo relações e <em>realizando negócios.</em></h1>
@@ -24,7 +24,7 @@
   <!-- Nossa história -->
   <section class="sec">
     <div class="wrap story">
-      <img class="story__img reveal" data-img="fachada" alt="Residência contemporânea" loading="lazy">
+      <picture><source type="image/avif" srcset="assets/img/site/fachada-480.avif 480w, assets/img/site/fachada-800.avif 800w, assets/img/site/fachada-1200.avif 1200w" sizes="(max-width: 980px) calc(100vw - 32px), 600px"><img src="assets/img/site/fachada-800.webp" srcset="assets/img/site/fachada-480.webp 480w, assets/img/site/fachada-800.webp 800w, assets/img/site/fachada-1200.webp 1200w" sizes="(max-width: 980px) calc(100vw - 32px), 600px" width="1200" height="1006" alt="Fachada de uma residência contemporânea" class="story__img reveal" loading="lazy" decoding="async"></picture>
       <div class="reveal">
         <h2 class="h-display">Uma história construída <em>com confiança.</em></h2>
         <p class="lead">A Criterium Imobiliária possui mais de 40 anos de experiência no mercado imobiliário, construindo uma trajetória pautada pela seriedade, transparência e compromisso com seus clientes.</p>
@@ -65,7 +65,7 @@
     </div>
   </section>
 
-  <section class="cta-final" data-img="sala">
+  <section class="cta-final bg-sala">
     <div class="wrap reveal">
       <h2 class="h-xl">Vamos encontrar novas <em>possibilidades juntos?</em></h2>
       <p>Conheça nossas oportunidades ou converse com nossa equipe.</p>
@@ -76,7 +76,7 @@
     </div>
   </section>
 </main>
-<script src="assets/js/data.js?v=20261113c"></script>
-<script src="assets/js/main.js?v=20261113c"></script>
+<script src="assets/js/data.js?v=20261113c" defer></script>
+<script src="assets/js/main.js?v=20261113c" defer></script>
 </body>
 </html>

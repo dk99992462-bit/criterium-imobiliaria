@@ -3,6 +3,10 @@
    Off-white + grafite + bronze institucional
    Tipografia: Inter Tight (títulos leves 300, destaque 400) — inspirada na REF 01
    ========================================================= */
+/* Inter Tight hospedada no próprio site (fonte variável 300–600), sem bloquear a renderização */
+@font-face { font-family: 'Inter Tight'; font-style: normal; font-weight: 300 600; font-display: swap; src: url(/assets/fonts/inter-tight-latin-ext.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'Inter Tight'; font-style: normal; font-weight: 300 600; font-display: swap; src: url(/assets/fonts/inter-tight-latin.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+
 :root {
   --bg: #F5F2EC;
   --bg-2: #EDE8DF;
@@ -11,13 +15,13 @@
   --graphite: #232427;
   --graphite-2: #2E3033;
   --text: #3B3C3F;
-  --muted: #76726B;
+  --muted: #6A6760; /* 10% mais escuro que #76726B: contraste AA (≥4.5:1) no off-white */
   --line: #E0DAD0;
   --line-dark: rgba(255,255,255,.14);
   --accent: #A3824F;
   --accent-ink: #7E6236;
   --accent-soft: #EFE6D6;
-  --wa: #1FAF5A;
+  --wa: #188645; /* verde WhatsApp ajustado para contraste AA com texto branco */
 
   --serif: 'Inter Tight', 'Helvetica Neue', Arial, sans-serif; /* display (títulos leves) */
   --sans: 'Inter Tight', 'Helvetica Neue', Arial, sans-serif;
@@ -82,7 +86,7 @@ p:last-child { margin-bottom: 0; }
 .btn--block { width: 100%; }
 .btn--dark { background: var(--ink); color: #fff; }
 .btn--dark:hover { background: var(--accent-ink); }
-.btn--accent { background: var(--accent); color: #fff; }
+.btn--accent { background: #8D7044; color: #fff; } /* bronze 13% mais escuro: contraste AA com texto branco */
 .btn--accent:hover { background: var(--accent-ink); }
 .btn--light { background: #fff; color: var(--ink); }
 .btn--light:hover { background: var(--accent-soft); }
@@ -91,7 +95,7 @@ p:last-child { margin-bottom: 0; }
 .btn--ghost-light { border-color: rgba(255,255,255,.4); color: #fff; }
 .btn--ghost-light:hover { background: rgba(255,255,255,.1); border-color: #fff; }
 .btn--wa { background: var(--wa); color: #fff; }
-.btn--wa:hover { background: #17924A; }
+.btn--wa:hover { background: #136E39; }
 .btn--wa .ic, .btn--light .ic { transform: none !important; }
 
 .link-arrow {
@@ -428,7 +432,7 @@ p:last-child { margin-bottom: 0; }
 .channel a, .channel p { font-size: 16px; color: var(--ink); font-weight: 500; margin: 0; word-break: break-word; }
 .channel a:hover { color: var(--accent-ink); }
 .wa-box { margin-top: 32px; background: var(--graphite); color: rgba(255,255,255,.72); border-radius: var(--r-lg); padding: 32px; }
-.wa-box h3 { color: #fff; font: 300 28px/1.15 var(--serif); margin-bottom: 8px; }
+.wa-box h2 { color: #fff; font: 300 28px/1.15 var(--serif); margin-bottom: 8px; }
 .wa-box p { margin-bottom: 22px; }
 .form-card { background: var(--surface); border-radius: var(--r-lg); padding: clamp(28px, 4vw, 52px); box-shadow: var(--shadow); }
 .form-card h2 { font: 300 40px/1.1 var(--serif); margin-bottom: 8px; }
@@ -461,11 +465,11 @@ p:last-child { margin-bottom: 0; }
 .ftr__social a:hover { background: rgba(255,255,255,.08); border-color: rgba(255,255,255,.4); }
 .ftr__social .ic { width: 18px; height: 18px; }
 .ftr__col { display: flex; flex-direction: column; gap: 10px; }
-.ftr__col h4 { font: 500 11px/1 var(--sans); letter-spacing: .24em; text-transform: uppercase; color: #CDB089; margin-bottom: 12px; }
+.ftr__col h2 { font: 500 11px/1 var(--sans); letter-spacing: .24em; text-transform: uppercase; color: #CDB089; margin-bottom: 12px; }
 .ftr__col a { word-break: break-word; }
 .ftr__col a:hover { color: #fff; }
-.ftr__muted { color: rgba(255,255,255,.45); }
-.ftr__bottom { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding-top: 28px; font-size: 13px; color: rgba(255,255,255,.45); }
+.ftr__muted { color: rgba(255,255,255,.55); }
+.ftr__bottom { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding-top: 28px; font-size: 13px; color: rgba(255,255,255,.55); }
 
 .wa-float {
   position: fixed; right: 22px; bottom: 22px; z-index: 40; height: 58px; padding: 0 22px 0 18px; border-radius: 100px;
@@ -625,3 +629,27 @@ p:last-child { margin-bottom: 0; }
 @media (max-width: 640px) {
   .modal { padding: 36px 20px 24px; }
 }
+
+/* =========================================================
+   Fotos de fundo (antes aplicadas por JavaScript via data-img)
+   AVIF com WebP de reserva; o tamanho acompanha a largura da tela
+   ========================================================= */
+.bg-casa { background-image: url(/assets/img/site/casa-1200.webp); background-image: image-set(url(/assets/img/site/casa-1200.avif) type("image/avif"), url(/assets/img/site/casa-1200.webp) type("image/webp")); }
+.bg-predio { background-image: url(/assets/img/site/predio-1200.webp); background-image: image-set(url(/assets/img/site/predio-1200.avif) type("image/avif"), url(/assets/img/site/predio-1200.webp) type("image/webp")); }
+.bg-interior { background-image: url(/assets/img/site/interior-1600.webp); background-image: image-set(url(/assets/img/site/interior-1600.avif) type("image/avif"), url(/assets/img/site/interior-1600.webp) type("image/webp")); }
+.bg-sala { background-image: url(/assets/img/site/sala-1600.webp); background-image: image-set(url(/assets/img/site/sala-1600.avif) type("image/avif"), url(/assets/img/site/sala-1600.webp) type("image/webp")); }
+.bg-chaves { background-image: url(/assets/img/site/chaves-1200.webp); background-image: image-set(url(/assets/img/site/chaves-1200.avif) type("image/avif"), url(/assets/img/site/chaves-1200.webp) type("image/webp")); }
+@media (max-width: 640px) {
+  .bg-casa { background-image: url(/assets/img/site/casa-640.webp); background-image: image-set(url(/assets/img/site/casa-640.avif) type("image/avif"), url(/assets/img/site/casa-640.webp) type("image/webp")); }
+  .bg-predio { background-image: url(/assets/img/site/predio-640.webp); background-image: image-set(url(/assets/img/site/predio-640.avif) type("image/avif"), url(/assets/img/site/predio-640.webp) type("image/webp")); }
+  .bg-interior { background-image: url(/assets/img/site/interior-960.webp); background-image: image-set(url(/assets/img/site/interior-960.avif) type("image/avif"), url(/assets/img/site/interior-960.webp) type("image/webp")); }
+  .bg-sala { background-image: url(/assets/img/site/sala-800.webp); background-image: image-set(url(/assets/img/site/sala-800.avif) type("image/avif"), url(/assets/img/site/sala-800.webp) type("image/webp")); }
+  .bg-chaves { background-image: url(/assets/img/site/chaves-640.webp); background-image: image-set(url(/assets/img/site/chaves-640.avif) type("image/avif"), url(/assets/img/site/chaves-640.webp) type("image/webp")); }
+}
+@media (min-width: 1440px) {
+  .bg-casa { background-image: url(/assets/img/site/casa-1920.webp); background-image: image-set(url(/assets/img/site/casa-1920.avif) type("image/avif"), url(/assets/img/site/casa-1920.webp) type("image/webp")); }
+  .bg-predio { background-image: url(/assets/img/site/predio-1920.webp); background-image: image-set(url(/assets/img/site/predio-1920.avif) type("image/avif"), url(/assets/img/site/predio-1920.webp) type("image/webp")); }
+}
+/* <picture> não interfere no layout: a <img> continua sendo o item da grade/posicionamento */
+picture { display: contents; }
+picture > source { display: none; }

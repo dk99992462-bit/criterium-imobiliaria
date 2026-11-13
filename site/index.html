@@ -9,9 +9,9 @@
   <meta property="og:description" content="Encontre o lugar onde sua próxima história começa.">
   <meta property="og:type" content="website">
   <meta name="theme-color" content="#17181A">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="preload" href="/assets/fonts/inter-tight-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" as="image" type="image/avif" media="(max-width: 640px)" imagesrcset="assets/img/site/hero-m-480.avif 480w, assets/img/site/hero-m-720.avif 720w, assets/img/site/hero-m-960.avif 960w" imagesizes="100vw" fetchpriority="high">
+  <link rel="preload" as="image" type="image/avif" media="(min-width: 641px)" imagesrcset="assets/img/site/hero-640.avif 640w, assets/img/site/hero-960.avif 960w, assets/img/site/hero-1280.avif 1280w, assets/img/site/hero-1920.avif 1920w" imagesizes="100vw" fetchpriority="high">
   <link rel="stylesheet" href="assets/css/style.css?v=20261113c">
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"RealEstateAgent","name":"Criterium Imobiliária","telephone":"+55 11 2646-5966","email":"vendas@criteriumimobiliaria.com.br","url":"https://criteriumimobiliaria.com.br/","address":{"@type":"PostalAddress","streetAddress":"Rua Rodovalho Junior, 252","addressLocality":"São Paulo","addressRegion":"SP","postalCode":"03605-000","addressCountry":"BR"},"openingHours":"Mo-Fr 09:00-18:00"}
@@ -22,7 +22,7 @@
 
   <!-- 1 · Hero -->
   <section class="hero">
-    <div class="hero__bg"><img data-img="hero" alt="" fetchpriority="high"></div>
+    <div class="hero__bg"><picture><source media="(max-width: 640px)" type="image/avif" srcset="assets/img/site/hero-m-480.avif 480w, assets/img/site/hero-m-720.avif 720w, assets/img/site/hero-m-960.avif 960w" sizes="100vw"><source media="(max-width: 640px)" type="image/webp" srcset="assets/img/site/hero-m-480.webp 480w, assets/img/site/hero-m-720.webp 720w, assets/img/site/hero-m-960.webp 960w" sizes="100vw"><source type="image/avif" srcset="assets/img/site/hero-640.avif 640w, assets/img/site/hero-960.avif 960w, assets/img/site/hero-1280.avif 1280w, assets/img/site/hero-1920.avif 1920w" sizes="100vw"><img src="assets/img/site/hero-1280.webp" srcset="assets/img/site/hero-640.webp 640w, assets/img/site/hero-960.webp 960w, assets/img/site/hero-1280.webp 1280w, assets/img/site/hero-1920.webp 1920w" sizes="100vw" width="1920" height="1274" alt="" fetchpriority="high"></picture></div>
     <div class="hero__content">
       <div class="wrap hero__grid">
         <div>
@@ -98,8 +98,8 @@
   <section class="sec sec--sand">
     <div class="wrap about">
       <div class="about__media reveal">
-        <img data-img="fachada" alt="Residência contemporânea" loading="lazy">
-        <img data-img="sala" alt="" class="about__small" loading="lazy">
+        <picture><source type="image/avif" srcset="assets/img/site/fachada-480.avif 480w, assets/img/site/fachada-800.avif 800w, assets/img/site/fachada-1200.avif 1200w" sizes="(max-width: 980px) calc(100vw - 32px), 560px"><img src="assets/img/site/fachada-800.webp" srcset="assets/img/site/fachada-480.webp 480w, assets/img/site/fachada-800.webp 800w, assets/img/site/fachada-1200.webp 1200w" sizes="(max-width: 980px) calc(100vw - 32px), 560px" width="1200" height="1006" alt="Fachada de uma residência contemporânea" loading="lazy" decoding="async"></picture>
+        <picture><source type="image/avif" srcset="assets/img/site/sala-400.avif 400w, assets/img/site/sala-800.avif 800w, assets/img/site/sala-1600.avif 1600w" sizes="(max-width: 980px) 46vw, 260px"><img src="assets/img/site/sala-800.webp" srcset="assets/img/site/sala-400.webp 400w, assets/img/site/sala-800.webp 800w, assets/img/site/sala-1600.webp 1600w" sizes="(max-width: 980px) 46vw, 260px" width="1600" height="1200" alt="Sala de estar ampla e iluminada" class="about__small" loading="lazy" decoding="async"></picture>
         <div class="about__stamp"><strong>40+</strong><span>anos de história</span></div>
       </div>
       <div class="about__text reveal">
@@ -136,8 +136,8 @@
         </article>
       </div>
       <div class="services-media reveal">
-        <img data-img="interior" alt="" loading="lazy">
-        <img data-img="cozinha" alt="" loading="lazy">
+        <picture><source type="image/avif" srcset="assets/img/site/interior-480.avif 480w, assets/img/site/interior-960.avif 960w, assets/img/site/interior-1600.avif 1600w" sizes="(max-width: 980px) calc(100vw - 32px), 720px"><img src="assets/img/site/interior-960.webp" srcset="assets/img/site/interior-480.webp 480w, assets/img/site/interior-960.webp 960w, assets/img/site/interior-1600.webp 1600w" sizes="(max-width: 980px) calc(100vw - 32px), 720px" width="1600" height="1088" alt="Ambiente interno com sala integrada" loading="lazy" decoding="async"></picture>
+        <picture><source type="image/avif" srcset="assets/img/site/cozinha-480.avif 480w, assets/img/site/cozinha-960.avif 960w" sizes="(max-width: 980px) calc(100vw - 32px), 450px"><img src="assets/img/site/cozinha-960.webp" srcset="assets/img/site/cozinha-480.webp 480w, assets/img/site/cozinha-960.webp 960w" sizes="(max-width: 980px) calc(100vw - 32px), 450px" width="960" height="640" alt="Cozinha planejada com ilha" loading="lazy" decoding="async"></picture>
       </div>
     </div>
   </section>
@@ -146,7 +146,7 @@
   <section class="sec">
     <div class="wrap">
       <div class="capture reveal">
-        <div class="capture__img" data-img="casa" role="img" aria-label="Fachada de uma casa contemporânea"></div>
+        <div class="capture__img bg-casa" role="img" aria-label="Fachada de uma casa contemporânea"></div>
         <div class="capture__body">
           <h2 class="h-display">Tem um imóvel para <em>vender ou alugar?</em></h2>
           <p class="lead">Seu patrimônio merece uma gestão profissional e uma divulgação estratégica. Conte com a experiência da Criterium para encontrar as melhores oportunidades de negócio.</p>
@@ -162,7 +162,7 @@
   </section>
 
   <!-- 7 · CTA final -->
-  <section class="cta-final" data-img="predio">
+  <section class="cta-final bg-predio">
     <div class="wrap reveal">
       <h2 class="h-xl">O próximo capítulo pode <em>começar aqui.</em></h2>
       <p>Seja para comprar, vender ou alugar, estamos prontos para ajudar você a dar o próximo passo.</p>
@@ -174,7 +174,7 @@
   </section>
 
 </main>
-<script src="assets/js/data.js?v=20261113c"></script>
-<script src="assets/js/main.js?v=20261113c"></script>
+<script src="assets/js/data.js?v=20261113c" defer></script>
+<script src="assets/js/main.js?v=20261113c" defer></script>
 </body>
 </html>
