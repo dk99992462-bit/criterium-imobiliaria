@@ -18,7 +18,10 @@ server/
   scripts/         migrate, criar-admin, importar-imoveis.
   seed/            Os 4 imóveis do site antigo, para importação.
   test/            Testes de ponta a ponta da API (npm test).
+api/index.js       Entrada da Vercel (reaproveita o servidor Express).
+vercel.json        Build, rotas e cabeçalhos de segurança na Vercel.
 data/              (gerado) Banco local e fotos enviadas — NÃO versionar.
+public/            (gerado por npm run build) Arquivos estáticos publicados na Vercel.
 ```
 
 ---
@@ -130,42 +133,55 @@ Rodar de novo com o mesmo e-mail **redefine a senha** (útil se o único adminis
 
 ---
 
-## 6. Publicar em produção
+## 6. Publicar em produção (Vercel + Supabase)
 
-Precisa de 3 coisas: **(1)** um lugar para rodar o Node.js, **(2)** um PostgreSQL e **(3)** um disco persistente para as fotos.
+| Peça | Onde fica |
+|---|---|
+| Site e painel (arquivos) | CDN da Vercel (`npm run build` monta a pasta `public/`) |
+| API (`/api`, `data.js`) | Função da Vercel em `api/index.js`, que usa o mesmo servidor Express |
+| Banco | Supabase (PostgreSQL) |
+| Fotos e logotipo | Supabase Storage, bucket público `midia` (criado sozinho) |
 
-### Opção recomendada: Render (app) + Supabase (banco)
+### Passo a passo
 
-1. **Banco — Supabase**: crie um projeto, abra *Project Settings → Database → Connection string → URI* e copie. Use a senha do banco que você definiu.
-2. **App — Render**: *New → Web Service* ligado ao repositório deste projeto.
-   - Build command: `npm ci`
-   - Start command: `npm start`
-   - Instance: plano pago (Starter ou acima), porque discos persistentes não existem no plano gratuito.
-   - *Disks*: adicione um disco (1 GB é suficiente para começar) montado em `/var/data`.
-   - *Environment*: copie as variáveis do `.env.example` e preencha:
-     - `DATABASE_URL` = a URI do Supabase
-     - `DATABASE_SSL=true`
-     - `NODE_ENV=production`
-     - `PUBLIC_URL` = o endereço final
-     - `TRUST_PROXY=1`
-     - `UPLOAD_DIR=/var/data/uploads`
-     - `DATA_DIR=/var/data`
-     - os dados de SMTP
-3. No *Shell* do Render, rode `npm run criar-admin` (com as variáveis `ADMIN_*`) e `npm run importar-imoveis`.
-4. **Domínio**: em *Settings → Custom Domains*, adicione `www.criteriumimobiliaria.com.br` e aponte o DNS como o Render indicar. O HTTPS é automático. O site atual (WordPress) continua no ar até você trocar o DNS.
+1. **Supabase** (já criado):
+   - **Banco:** botão **Connect** → **Transaction pooler** (porta 6543). Copie a URI e troque `[YOUR-PASSWORD]` pela senha do banco.
+   - **Storage:** *Project Settings → API*, copie a **Project URL** e a chave **service_role**. A service_role é secreta e só vai nas variáveis da Vercel, nunca no código.
+2. **Vercel**: *Add New → Project* e importe o repositório `criterium-imobiliaria`. O `vercel.json` já define o build. Em *Environment Variables*, cadastre:
+   - `DATABASE_URL`: a URI do *Transaction pooler*
+   - `DATABASE_SSL`: `true`
+   - `SUPABASE_URL`: a Project URL
+   - `SUPABASE_SERVICE_ROLE_KEY`: a chave service_role
+   - `PUBLIC_URL`: o endereço final, ex.: `https://criterium-imobiliaria.vercel.app`
+   - `TRUST_PROXY`: `1`
+   - SMTP (`SMTP_HOST`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM`) e `LEADS_EMAIL`: opcionais
+3. **Deploy.** Na primeira visita, o servidor cria as tabelas sozinho (migrations).
+4. **Primeiro administrador e imóveis**, rodados no seu computador e apontados para o banco de produção:
+   - Crie o arquivo `.env.producao` (ele não vai para o GitHub) com `DATABASE_URL`, `DATABASE_SSL=true`, `SUPABASE_URL` e `SUPABASE_SERVICE_ROLE_KEY`.
+   - Rode:
+     ```bash
+     ENV_FILE=.env.producao npm run criar-admin
+     ```
+     ```bash
+     ENV_FILE=.env.producao npm run importar-imoveis
+     ```
+5. **Domínio**: na Vercel, *Settings → Domains*, adicione `www.criteriumimobiliaria.com.br` e aponte o DNS como indicado. O HTTPS é automático. O WordPress atual continua no ar até a troca do DNS. Depois da troca, atualize o `PUBLIC_URL`.
 
-### Alternativas
+### Limites a conhecer
 
-- **VPS** (Hostinger, DigitalOcean, Locaweb etc.) com Node 20+, PM2 e Nginx (proxy com HTTPS via Let's Encrypt). Use um PostgreSQL local ou do Supabase/Neon. As fotos ficam no próprio disco (`UPLOAD_DIR`).
-- **Railway / Fly.io**: mesmas variáveis, com um *volume* montado para `UPLOAD_DIR`.
+- **Envio de fotos:** a Vercel aceita até 4,5 MB por envio. O painel reduz as fotos no navegador (máx. 2400 px) e envia de 2 em 2. Arquivos HEIC não são reduzidos no navegador; se der erro, exporte a foto em JPG.
+- **Vercel Hobby (gratuito)** é para uso não comercial pelas regras da Vercel. Para um site comercial, o indicado é o **Pro**.
+- **Supabase gratuito**: 500 MB de banco e 1 GB de fotos. O projeto pausa após 7 dias **sem nenhum acesso**. O plano gratuito não tem backups para baixar; para isso existe o plano Pro.
+
+### Alternativa: servidor próprio
+
+Em uma VPS (ou Render/Railway com disco), rode `npm start` com Node 20+. Sem as variáveis `SUPABASE_*`, as fotos ficam no disco em `UPLOAD_DIR`.
 
 ### Checklist de produção
 
-- [ ] `NODE_ENV=production` e HTTPS funcionando. O cookie de login só trafega em HTTPS.
+- [ ] HTTPS funcionando. O cookie de login só trafega em HTTPS.
 - [ ] `PUBLIC_URL` correto, senão os links de recuperação de senha apontam para o lugar errado.
 - [ ] SMTP configurado, para ter recuperação de senha por e-mail e avisos de novos contatos (`LEADS_EMAIL`).
-- [ ] Backups: o Supabase faz backup diário do banco. Faça também backup periódico da pasta de fotos (`UPLOAD_DIR`).
-- [ ] Rode uma única instância do app. Os limites anti-spam e anti-tentativas de login ficam na memória do processo.
 - [ ] Depois de publicar, envie um formulário de teste pelo site e confira se ele chega em **Consultas**.
 
 ---

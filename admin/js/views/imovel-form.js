@@ -14,6 +14,27 @@ const paraNumero = v => {
 };
 const formatarMoeda = v => (v === null || v === undefined || v === '' ? '' : Number(v).toLocaleString('pt-BR', { minimumFractionDigits: 0, maximumFractionDigits: 2 }));
 
+/* Reduz fotos grandes no navegador (máx. 2400 px, JPEG 90%) antes de enviar.
+   O servidor gera as versões finais; aqui só evitamos enviar arquivos de 10+ MB. */
+async function reduzirFoto(arq) {
+  const LADO = 2400;
+  if (!/^image\/(jpeg|png|webp)$/.test(arq.type)) return arq; // HEIC etc.: o servidor converte
+  try {
+    const bmp = await createImageBitmap(arq, { imageOrientation: 'from-image' });
+    const escala = Math.min(1, LADO / Math.max(bmp.width, bmp.height));
+    if (escala === 1 && arq.size <= 2.5 * 1024 * 1024) { bmp.close(); return arq; }
+    const c = document.createElement('canvas');
+    c.width = Math.round(bmp.width * escala);
+    c.height = Math.round(bmp.height * escala);
+    c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+    bmp.close();
+    const blob = await new Promise(ok => c.toBlob(ok, 'image/jpeg', 0.9));
+    return blob ? new File([blob], arq.name.replace(/\.\w+$/, '') + '.jpg', { type: 'image/jpeg' }) : arq;
+  } catch {
+    return arq;
+  }
+}
+
 export async function telaImovel(id) {
   const tela = $('#tela');
   tela.innerHTML = carregando(id ? 'Carregando imóvel…' : 'Preparando formulário…');
@@ -290,9 +311,11 @@ export async function telaImovel(id) {
     const fill = barra.firstElementChild;
     let enviadas = 0;
     const erros = [];
-    // envia em lotes de 6 para não estourar o limite de upload
-    for (let i = 0; i < arquivos.length; i += 6) {
-      const lote = arquivos.slice(i, i + 6);
+    fill.style.width = '3%';
+    arquivos = await Promise.all(arquivos.map(reduzirFoto));
+    // envia de 2 em 2: cada envio fica abaixo do limite de 4,5 MB da hospedagem
+    for (let i = 0; i < arquivos.length; i += 2) {
+      const lote = arquivos.slice(i, i + 2);
       const fd = new FormData();
       lote.forEach(f => fd.append('fotos', f, f.name));
       try {

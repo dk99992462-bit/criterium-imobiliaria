@@ -5,7 +5,8 @@ import { fileURLToPath } from 'node:url';
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 // Carrega o .env da raiz do projeto, se existir (Node 20.12+).
-const envFile = path.join(ROOT, '.env');
+// ENV_FILE permite usar outro arquivo, ex.: ENV_FILE=.env.producao npm run importar-imoveis
+const envFile = path.resolve(ROOT, process.env.ENV_FILE || '.env');
 if (fs.existsSync(envFile)) process.loadEnvFile(envFile);
 
 const env = process.env;
@@ -32,6 +33,12 @@ export const config = {
     pass: env.SMTP_PASS || '',
     from: env.SMTP_FROM || 'Criterium Imobiliária <nao-responda@criteriumimobiliaria.com.br>'
   },
+  // Fotos no Supabase Storage (produção na Vercel). Sem estas variáveis, as fotos ficam no disco (UPLOAD_DIR).
+  supabase: {
+    url: (env.SUPABASE_URL || '').replace(/\/$/, ''),
+    chave: env.SUPABASE_SERVICE_ROLE_KEY || ''
+  },
+  serverless: Boolean(env.VERCEL),
   // E-mail opcional que recebe um aviso a cada novo contato do site (além da notificação no painel).
   emailAvisos: env.LEADS_EMAIL || ''
 };

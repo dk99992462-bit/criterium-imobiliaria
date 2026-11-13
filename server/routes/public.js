@@ -91,7 +91,7 @@ r.post('/contato', rota(async (req, res) => {
   if (b.site || !Number.isFinite(t) || decorrido < 2500 || decorrido > 24 * 3600_000) {
     return res.json({ ok: true }); // resposta neutra: o robô não descobre que foi barrado
   }
-  const lim = limitar({ chave: `form:${req.ip}`, max: 6, janelaMs: 15 * 60_000 });
+  const lim = await limitar({ chave: `form:${req.ip}`, max: 6, janelaMs: 15 * 60_000 });
   if (lim.bloqueado) throw erro(429, `Muitos envios seguidos. Tente de novo em ${lim.minutos} min ou fale pelo WhatsApp.`);
 
   const d = validar(b, {

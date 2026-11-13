@@ -17,9 +17,9 @@ r.post('/login', rota(async (req, res) => {
     email: { tipo: 'email', obrigatorio: true, msg: 'Informe seu e-mail.' },
     senha: { tipo: 'texto', obrigatorio: true, max: 200, msg: 'Informe sua senha.' }
   });
-  const porIp = limitar({ chave: `login-ip:${req.ip}`, max: 30, janelaMs: 15 * 60_000 });
+  const porIp = await limitar({ chave: `login-ip:${req.ip}`, max: 30, janelaMs: 15 * 60_000 });
   const chaveConta = `login:${email}:${req.ip}`;
-  const porConta = limitar({ chave: chaveConta, max: 6, janelaMs: 15 * 60_000 });
+  const porConta = await limitar({ chave: chaveConta, max: 6, janelaMs: 15 * 60_000 });
   if (porIp.bloqueado || porConta.bloqueado) {
     throw erro(429, `Muitas tentativas. Aguarde ${Math.max(porIp.minutos || 0, porConta.minutos || 0)} min e tente de novo.`);
   }
@@ -27,7 +27,7 @@ r.post('/login', rota(async (req, res) => {
   const ok = await verificarSenha(senha, u?.senha_hash);
   if (!u || !ok) throw erro(401, 'E-mail ou senha incorretos.');
   if (!u.ativo) throw erro(403, 'Este acesso está desativado. Fale com o administrador.');
-  limparChave(chaveConta);
+  await limparChave(chaveConta);
   await criarSessao(u.id, req, res);
   await registrarAtividade(u, 'login', 'usuario', u.id, `${u.nome} entrou no painel`);
   res.json({ usuario: { id: u.id, nome: u.nome, email: u.email, papel: u.papel } });
@@ -43,7 +43,7 @@ r.get('/me', exigirLogin(), (req, res) => res.json({ usuario: req.usuario, email
 /* Recuperação de senha: resposta sempre igual, exista ou não a conta */
 r.post('/recuperar', rota(async (req, res) => {
   const { email } = validar(req.body, { email: { tipo: 'email', obrigatorio: true, msg: 'Informe seu e-mail.' } });
-  const lim = limitar({ chave: `recuperar:${req.ip}`, max: 5, janelaMs: 30 * 60_000 });
+  const lim = await limitar({ chave: `recuperar:${req.ip}`, max: 5, janelaMs: 30 * 60_000 });
   if (lim.bloqueado) throw erro(429, `Muitas solicitações. Tente de novo em ${lim.minutos} min.`);
   const u = await db.one('select id, nome, email from usuarios where lower(email) = $1 and ativo', [email]);
   if (u) {

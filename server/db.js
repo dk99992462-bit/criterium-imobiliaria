@@ -22,7 +22,10 @@ export async function conectar() {
     const pool = new pg.Pool({
       connectionString: config.databaseUrl,
       ssl: config.databaseSsl ? { rejectUnauthorized: false } : undefined,
-      max: 10
+      // Na Vercel cada instância é pequena e de vida curta: poucas conexões, liberadas rápido.
+      max: config.serverless ? 3 : 10,
+      idleTimeoutMillis: config.serverless ? 5_000 : 30_000,
+      connectionTimeoutMillis: 10_000
     });
     pool.on('error', e => console.error('[db] erro no pool:', e.message));
     impl = {
@@ -83,11 +86,16 @@ export async function migrar() {
   for (const f of arquivos) {
     if (feitas.has(f)) continue;
     const sql = fs.readFileSync(path.join(decodeURIComponent(dir), f), 'utf8');
-    await db.tx(async t => {
+    const aplicou = await db.tx(async t => {
+      // trava: se duas instâncias iniciarem juntas, só uma aplica a migration
+      await t.query('select pg_advisory_xact_lock(417301)');
+      const { rows } = await t.query('select 1 from schema_migrations where versao = $1', [f]);
+      if (rows.length) return false;
       await t.exec(sql); // vários comandos na mesma migration
       await t.query('insert into schema_migrations (versao) values ($1)', [f]);
+      return true;
     });
-    aplicadas.push(f);
+    if (aplicou) aplicadas.push(f);
   }
   return aplicadas;
 }

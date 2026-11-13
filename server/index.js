@@ -8,6 +8,7 @@ import fs from 'node:fs';
 import { config, SITE_DIR, ADMIN_DIR } from './config.js';
 import { conectar, migrar } from './db.js';
 import { tratarErros } from './lib/http.js';
+import { usaSupabase } from './lib/armazenamento.js';
 import { exigirLogin, protegerCsrf, limparSessoesExpiradas } from './lib/auth.js';
 import { lerConfiguracoes, configPublica } from './lib/site.js';
 import rotasPublicas from './routes/public.js';
@@ -19,10 +20,13 @@ import rotasConsultas from './routes/admin/consultas.js';
 import rotasGestao from './routes/admin/gestao.js';
 
 export async function criarApp() {
+  if (config.serverless && (!config.databaseUrl || !usaSupabase())) {
+    throw new Error('Na Vercel configure DATABASE_URL, SUPABASE_URL e SUPABASE_SERVICE_ROLE_KEY (veja LEIA-ME.md).');
+  }
   await conectar();
   const aplicadas = await migrar();
   if (aplicadas.length) console.log('[db] migrations aplicadas:', aplicadas.join(', '));
-  fs.mkdirSync(config.uploadDir, { recursive: true });
+  if (!usaSupabase()) fs.mkdirSync(config.uploadDir, { recursive: true });
 
   const app = express();
   app.disable('x-powered-by');

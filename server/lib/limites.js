@@ -1,23 +1,26 @@
-/* Limitador de tentativas em memória (janela deslizante simples). */
-const baldes = new Map();
+/*
+ * Limitador de tentativas guardado no banco (janela deslizante).
+ * Funciona com várias instâncias do servidor (Vercel) porque todas consultam a mesma tabela.
+ */
+import { db } from '../db.js';
 
-export function limitar({ chave, max, janelaMs }) {
-  const agora = Date.now();
-  const lista = (baldes.get(chave) || []).filter(t => agora - t < janelaMs);
-  if (lista.length >= max) {
-    baldes.set(chave, lista);
-    const espera = Math.ceil((janelaMs - (agora - lista[0])) / 60000);
+export async function limitar({ chave, max, janelaMs }) {
+  const seg = Math.ceil(janelaMs / 1000);
+  const { n, primeira } = await db.one(
+    `select count(*) as n, min(criado_em) as primeira from tentativas
+      where chave = $1 and criado_em > now() - ($2 || ' seconds')::interval`,
+    [chave, String(seg)]
+  );
+  if (n >= max) {
+    const espera = Math.ceil((janelaMs - (Date.now() - new Date(primeira).getTime())) / 60000);
     return { bloqueado: true, minutos: Math.max(1, espera) };
   }
-  lista.push(agora);
-  baldes.set(chave, lista);
+  await db.query('insert into tentativas (chave) values ($1)', [chave]);
+  // faxina ocasional
+  if (Math.random() < 0.02) db.query(`delete from tentativas where criado_em < now() - interval '1 day'`).catch(() => {});
   return { bloqueado: false };
 }
 
-export function limparChave(chave) { baldes.delete(chave); }
-
-// Faxina periódica para não crescer sem limite
-setInterval(() => {
-  const agora = Date.now();
-  for (const [k, v] of baldes) if (!v.some(t => agora - t < 3600_000)) baldes.delete(k);
-}, 10 * 60_000).unref();
+export async function limparChave(chave) {
+  await db.query('delete from tentativas where chave = $1', [chave]);
+}
