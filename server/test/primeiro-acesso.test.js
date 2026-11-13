@@ -69,3 +69,38 @@ test('importa um imóvel do site antigo pelo painel, com fotos, e publica', asyn
   assert.equal(pub.status, 200);
   assert.equal(pub.dados.fotos.length, r.dados.importado.fotos);
 });
+
+test('pedido de acesso só entra depois da aprovação de um administrador', async () => {
+  const adminCookie = cookie;
+  cookie = '';
+  const pedir = corpo => api('POST', '/api/admin/auth/solicitar', corpo);
+  const r = await pedir({ nome: 'Nova Corretora', email: 'nova@x.test', senha: 'Senha1234' });
+  assert.equal(r.status, 200);
+  // e-mail já existente: mesma resposta, nada criado
+  const dup = await pedir({ nome: 'Outra', email: 'dono@x.test', senha: 'Senha1234' });
+  assert.equal(dup.status, 200);
+  assert.equal((await db.one(`select count(*) as n from usuarios where lower(email) = 'dono@x.test'`)).n, 1);
+
+  const antes = await api('POST', '/api/admin/auth/login', { email: 'nova@x.test', senha: 'Senha1234' });
+  assert.equal(antes.status, 403);
+  assert.match(antes.dados.erro, /aguardando/);
+
+  cookie = adminCookie;
+  const lista = (await api('GET', '/api/admin/usuarios')).dados;
+  const pedido = lista.find(u => u.email === 'nova@x.test');
+  assert.equal(pedido.aprovado, false);
+  assert.ok((await api('GET', '/api/admin/notificacoes')).dados.itens.some(n => n.tipo === 'acesso'));
+  assert.equal((await api('POST', `/api/admin/usuarios/${pedido.id}/aprovar`, { papel: 'atendente' })).status, 200);
+
+  cookie = '';
+  const depois = await api('POST', '/api/admin/auth/login', { email: 'nova@x.test', senha: 'Senha1234' });
+  assert.equal(depois.status, 200);
+  assert.equal(depois.dados.usuario.papel, 'atendente');
+  // atendente aprovado não consegue aprovar outros
+  await pedir({ nome: 'Terceiro', email: 't@x.test', senha: 'Senha1234' });
+  const t = await db.one(`select id from usuarios where email = 't@x.test'`);
+  assert.equal((await api('POST', `/api/admin/usuarios/${t.id}/aprovar`, { papel: 'admin' })).status, 403);
+  cookie = adminCookie;
+  assert.equal((await api('POST', `/api/admin/usuarios/${t.id}/recusar`)).status, 200);
+  assert.equal(await db.one(`select id from usuarios where email = 't@x.test'`), null);
+});

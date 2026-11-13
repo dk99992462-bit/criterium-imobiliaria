@@ -111,7 +111,7 @@ Arquivo: `server/migrations/001_estrutura_inicial.sql` (+ `002_rls.sql`). As mig
 | Configurações do site | ✔ | — |
 | Usuários (criar, editar, permissões, desativar, redefinir senha) | ✔ | — |
 
-Não existe cadastro público. Só um administrador cria acessos, e o sistema impede remover o último administrador ativo.
+Novos acessos: a pessoa pode **solicitar acesso** na tela de login (nome, e-mail e senha), mas a conta só funciona depois que um administrador aprova em **Usuários → Pedidos de acesso**, escolhendo a permissão. Os administradores também podem criar acessos diretamente. O sistema impede remover o último administrador ativo.
 
 ---
 

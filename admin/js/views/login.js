@@ -53,7 +53,8 @@ export async function telaLogin(destino = '#/') {
       <div class="auth__links"><span></span><a href="#/recuperar">Esqueci minha senha</a></div>
       <button class="btn btn--dark btn--block" type="submit">Entrar ${ic('arrow')}</button>
     </form>
-    <p class="auth__foot">${ic('lock', 'sr-only')}Conexão protegida. Não há cadastro público de administradores.</p>`);
+    <p class="auth__alt">Ainda não tem acesso? <a href="#/solicitar">Solicitar acesso</a></p>
+    <p class="auth__foot">Novos acessos só funcionam depois da aprovação de um administrador.</p>`);
   const f = $('#f-login');
   ligarVerSenha(f);
   f.addEventListener('submit', async e => {
@@ -98,6 +99,35 @@ function telaPrimeiroAcesso() {
       try {
         const r = await post('/auth/primeiro-acesso', { codigo: d.codigo, nome: d.nome, email: d.email, senha: d.senha });
         aposLogin(r.usuario, '#/configuracoes');
+      } catch (err) { mostrarErros(f, err); }
+    });
+  });
+}
+
+export function telaSolicitar() {
+  moldura(`
+    <a href="#/login" class="back">${ic('back')} Voltar para o login</a>
+    <h1>Solicitar acesso</h1>
+    <p>Preencha seus dados. Um administrador da Criterium vai analisar o pedido e liberar o seu acesso.</p>
+    <form id="f-sol" novalidate>
+      <label class="hp" aria-hidden="true">Site<input name="site" tabindex="-1" autocomplete="off"></label>
+      <label class="field"><span>Nome completo</span><input name="nome" autocomplete="name" required maxlength="120" autofocus></label>
+      <label class="field"><span>E-mail</span><input type="email" name="email" autocomplete="username" required></label>
+      ${campoSenha('senha', 'Crie uma senha', 'new-password')}
+      ${campoSenha('repete', 'Repita a senha', 'new-password')}
+      <button class="btn btn--dark btn--block" type="submit">Enviar pedido</button>
+    </form>
+    <p class="auth__foot">Use pelo menos 8 caracteres, com letras e números. Você recebe acesso de Atendente ou Administrador, conforme a aprovação.</p>`);
+  const f = $('#f-sol');
+  ligarVerSenha(f);
+  f.addEventListener('submit', async e => {
+    e.preventDefault();
+    const d = lerForm(f);
+    if (d.senha !== d.repete) return mostrarErros(f, { message: 'As senhas não conferem.', campos: { repete: 'Digite a mesma senha nos dois campos.' } });
+    await comBotao(f.querySelector('button[type=submit]'), async () => {
+      try {
+        const r = await post('/auth/solicitar', { nome: d.nome, email: d.email, senha: d.senha, site: d.site });
+        f.innerHTML = `<div class="alert alert--ok">${ic('check')}<span>${esc(r.mensagem)}</span></div><a href="#/login" class="btn btn--ghost btn--block">Voltar para o login</a>`;
       } catch (err) { mostrarErros(f, err); }
     });
   });

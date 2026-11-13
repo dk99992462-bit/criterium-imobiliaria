@@ -8,7 +8,7 @@ import {
 } from '../../lib/auth.js';
 import { limitar, limparChave } from '../../lib/limites.js';
 import { enviarEmail, emailConfigurado } from '../../lib/email.js';
-import { registrarAtividade } from '../../lib/registros.js';
+import { registrarAtividade, notificar } from '../../lib/registros.js';
 
 const r = express.Router();
 
@@ -18,7 +18,7 @@ const r = express.Router();
  * que o servidor escreve apenas nos registros (logs) da hospedagem — só quem acessa a conta vê.
  */
 const SETUP = 'primeiro_acesso';
-const semUsuarios = async () => !(await db.one('select exists(select 1 from usuarios) as e')).e;
+const semUsuarios = async () => !(await db.one('select exists(select 1 from usuarios where aprovado) as e')).e;
 
 async function garantirCodigoSetup() {
   const atual = await db.one('select valor from configuracoes where chave = $1', [SETUP]);
@@ -55,7 +55,7 @@ r.post('/primeiro-acesso', rota(async (req, res) => {
     throw erro(400, 'Código inválido ou expirado. Confira nos registros (Logs) da hospedagem.', { codigo: 'Código inválido ou expirado.' });
   }
   const u = await db.tx(async q => {
-    const { rows: [ex] } = await q.query('select exists(select 1 from usuarios) as e');
+    const { rows: [ex] } = await q.query('select exists(select 1 from usuarios where aprovado) as e');
     if (ex.e) throw erro(403, 'O primeiro administrador já foi criado.');
     const { rows: [novo] } = await q.query(
       `insert into usuarios (nome, email, senha_hash, papel) values ($1, $2, $3, 'admin') returning id, nome, email, papel`,
@@ -82,11 +82,43 @@ r.post('/login', rota(async (req, res) => {
   const u = await db.one('select * from usuarios where lower(email) = $1', [email]);
   const ok = await verificarSenha(senha, u?.senha_hash);
   if (!u || !ok) throw erro(401, 'E-mail ou senha incorretos.');
+  if (!u.aprovado) throw erro(403, 'Seu pedido de acesso ainda está aguardando a aprovação de um administrador.');
   if (!u.ativo) throw erro(403, 'Este acesso está desativado. Fale com o administrador.');
   await limparChave(chaveConta);
   await criarSessao(u.id, req, res);
   await registrarAtividade(u, 'login', 'usuario', u.id, `${u.nome} entrou no painel`);
   res.json({ usuario: { id: u.id, nome: u.nome, email: u.email, papel: u.papel } });
+}));
+
+/* Pedido de acesso pela tela de login: cria a conta bloqueada até um administrador aprovar.
+ * A resposta é sempre a mesma, exista ou não o e-mail, para não revelar quem tem conta. */
+r.post('/solicitar', rota(async (req, res) => {
+  const lim = await limitar({ chave: `solicitar:${req.ip}`, max: 3, janelaMs: 60 * 60_000 });
+  if (lim.bloqueado) throw erro(429, `Muitos pedidos seguidos. Tente de novo em ${lim.minutos} min.`);
+  const d = validar(req.body, {
+    nome: { tipo: 'texto', obrigatorio: true, min: 3, max: 120, msg: 'Informe seu nome completo.' },
+    email: { tipo: 'email', obrigatorio: true, msg: 'Informe seu e-mail.' },
+    senha: { tipo: 'texto', obrigatorio: true, max: 128, msg: 'Crie uma senha.' },
+    site: { tipo: 'texto', max: 200 }
+  });
+  const fraca = validarForcaSenha(d.senha);
+  if (fraca) throw erro(400, fraca, { senha: fraca });
+  const resposta = { ok: true, mensagem: 'Pedido enviado. Você poderá entrar assim que um administrador aprovar o seu acesso.' };
+  if (d.site) return res.json(resposta); // campo isca preenchido: robô
+  if (await semUsuarios()) throw erro(400, 'O painel ainda não tem administrador. Use o primeiro acesso.');
+
+  const { n } = await db.one('select count(*) as n from usuarios where not aprovado');
+  if (n >= 20) throw erro(429, 'Há muitos pedidos de acesso aguardando aprovação. Fale com o administrador.');
+  const existe = await db.one('select 1 from usuarios where lower(email) = $1', [d.email]);
+  if (existe) return res.json(resposta);
+
+  const u = await db.one(
+    `insert into usuarios (nome, email, senha_hash, papel, ativo, aprovado, solicitado_em)
+     values ($1, $2, $3, 'atendente', false, false, now()) returning id, nome, email`,
+    [d.nome, d.email, await hashSenha(d.senha)]);
+  await notificar({ tipo: 'acesso', titulo: `Pedido de acesso: ${u.nome}`, mensagem: `${u.email} quer acessar o painel. Aprove ou recuse em Usuários.`, link: '#/usuarios' });
+  await registrarAtividade({ id: null, nome: u.nome }, 'solicitar', 'usuario', u.id, `${u.nome} (${u.email}) pediu acesso ao painel`);
+  res.json(resposta);
 }));
 
 r.post('/logout', rota(async (req, res) => {

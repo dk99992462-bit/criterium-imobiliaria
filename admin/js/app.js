@@ -1,7 +1,7 @@
 /* Painel Criterium — roteamento, layout, autenticação e notificações */
 import { get, post, definirAoExpirar } from './api.js';
 import { $, $$, esc, ic, iniciais, toast, relativo, modal, lerForm, mostrarErros, comBotao, ROT, falha } from './ui.js';
-import { telaLogin, telaRecuperar, telaRedefinir } from './views/login.js';
+import { telaLogin, telaRecuperar, telaRedefinir, telaSolicitar } from './views/login.js';
 import { telaDashboard } from './views/dashboard.js';
 import { telaImoveis } from './views/imoveis.js';
 import { telaImovel } from './views/imovel-form.js';
@@ -117,6 +117,7 @@ async function rotear() {
   // Telas públicas do painel
   if (caminho.startsWith('#/redefinir/')) return telaRedefinir(caminho.slice('#/redefinir/'.length));
   if (caminho === '#/recuperar') return telaRecuperar();
+  if (caminho === '#/solicitar' && !estado.usuario) return telaSolicitar();
   if (caminho === '#/sair') return sair();
 
   if (!estado.usuario) {
@@ -186,7 +187,7 @@ export async function atualizarContadores() {
   estado.timer = setTimeout(atualizarContadores, 60_000);
 }
 
-const ICONE_NOTIF = { cliente: 'userplus', consulta: 'inbox', contato: 'mail', anuncio: 'home', imovel: 'building' };
+const ICONE_NOTIF = { acesso: 'key', cliente: 'userplus', consulta: 'inbox', contato: 'mail', anuncio: 'home', imovel: 'building' };
 export const iconeNotif = t => ICONE_NOTIF[t] || 'bell';
 
 async function abrirNotificacoes() {

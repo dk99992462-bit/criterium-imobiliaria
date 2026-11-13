@@ -198,9 +198,28 @@ r.post('/configuracoes/logo', exigirAdmin, uploadLogo.single('logo'), rota(async
 /* ---------- Usuários do painel (somente administrador) ---------- */
 r.get('/usuarios', exigirAdmin, rota(async (_req, res) => {
   res.json(await db.many(
-    `select u.id, u.nome, u.email, u.papel, u.ativo, u.ultimo_acesso, u.criado_em,
+    `select u.id, u.nome, u.email, u.papel, u.ativo, u.aprovado, u.solicitado_em, u.ultimo_acesso, u.criado_em,
             (select count(*) from clientes c where c.responsavel_id = u.id) as clientes
-       from usuarios u order by u.ativo desc, u.nome`));
+       from usuarios u order by u.aprovado, u.ativo desc, u.nome`));
+}));
+
+/* Pedidos de acesso feitos pela tela de login */
+r.post('/usuarios/:id/aprovar', exigirAdmin, rota(async (req, res) => {
+  const id = idParam(req.params.id);
+  const { papel } = validar(req.body, { papel: { tipo: 'enum', valores: ['admin', 'atendente'], obrigatorio: true } });
+  const u = await db.one(`update usuarios set aprovado = true, ativo = true, papel = $2, atualizado_em = now()
+                           where id = $1 and not aprovado returning nome`, [id, papel]);
+  if (!u) throw erro(404, 'Pedido não encontrado ou já aprovado.');
+  await registrarAtividade(req.usuario, 'aprovar', 'usuario', id, `Aprovou o acesso de ${u.nome} como ${papel === 'admin' ? 'Administrador' : 'Atendente'}`);
+  res.json({ ok: true });
+}));
+
+r.post('/usuarios/:id/recusar', exigirAdmin, rota(async (req, res) => {
+  const id = idParam(req.params.id);
+  const u = await db.one('delete from usuarios where id = $1 and not aprovado returning nome, email', [id]);
+  if (!u) throw erro(404, 'Pedido não encontrado.');
+  await registrarAtividade(req.usuario, 'recusar', 'usuario', null, `Recusou o pedido de acesso de ${u.nome} (${u.email})`);
+  res.json({ ok: true });
 }));
 
 async function adminsAtivos(excetoId) {

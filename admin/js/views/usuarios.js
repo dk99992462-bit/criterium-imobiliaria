@@ -6,12 +6,22 @@ import { estado } from '../app.js';
 export async function telaUsuarios() {
   const tela = $('#tela');
   tela.innerHTML = carregando();
-  const lista = await get('/usuarios');
+  const todos = await get('/usuarios');
+  const pedidos = todos.filter(u => !u.aprovado);
+  const lista = todos.filter(u => u.aprovado);
   tela.innerHTML = `
     <div class="page-head">
       <div><h1>Usuários</h1><p>Quem pode acessar o painel. Administradores têm acesso completo; atendentes cuidam de imóveis, clientes e consultas.</p></div>
       <div class="page-head__actions"><button class="btn btn--dark" id="novo">${ic('userplus')} Adicionar usuário</button></div>
     </div>
+    ${pedidos.length ? `<div class="card mb"><div class="card__head"><div><h2>Pedidos de acesso</h2><p>Pessoas que pediram acesso pela tela de login. Só entram depois de aprovadas.</p></div>${badge(`${pedidos.length} aguardando`, 'warn')}</div>
+      <ul class="feed">${pedidos.map(u => `<li data-pedido="${u.id}">
+        <span class="avatar">${esc(iniciais(u.nome))}</span>
+        <span class="feed__main"><b>${esc(u.nome)}</b><small>${esc(u.email)} · pediu ${relativo(u.solicitado_em)}</small></span>
+        <select class="input" data-papel aria-label="Permissão de ${esc(u.nome)}"><option value="atendente">Atendente</option><option value="admin">Administrador</option></select>
+        <button class="btn btn--dark btn--xs" data-aprovar>${ic('check')} Aprovar</button>
+        <button class="btn btn--ghost btn--xs" data-recusar>Recusar</button>
+      </li>`).join('')}</ul></div>` : ''}
     <div class="card"><div class="table-wrap"><table class="table">
       <thead><tr><th>Usuário</th><th>Permissão</th><th>Situação</th><th class="hide-sm">Último acesso</th><th class="hide-sm">Clientes</th><th class="t-actions"></th></tr></thead>
       <tbody>${lista.map(u => `<tr>
@@ -51,6 +61,21 @@ export async function telaUsuarios() {
     });
     $('#ok', m.el).addEventListener('click', enviar);
     f.addEventListener('submit', e => { e.preventDefault(); enviar(); });
+  });
+
+  $$('[data-pedido]').forEach(li => {
+    const u = pedidos.find(x => x.id === +li.dataset.pedido);
+    $('[data-aprovar]', li).addEventListener('click', e => comBotao(e.currentTarget, async () => {
+      const papel = $('[data-papel]', li).value;
+      if (papel === 'admin' && !(await confirmar({ titulo: 'Aprovar como administrador?', texto: `${esc(u.nome)} terá acesso completo, incluindo Configurações e Usuários.`, botao: 'Aprovar como administrador', perigo: false }))) return;
+      try { await post(`/usuarios/${u.id}/aprovar`, { papel }); toast(`${u.nome} já pode entrar no painel.`); telaUsuarios(); }
+      catch (err) { toast(err.message, 'erro'); }
+    }));
+    $('[data-recusar]', li).addEventListener('click', async () => {
+      if (!(await confirmar({ titulo: 'Recusar pedido?', texto: `O pedido de ${esc(u.nome)} (${esc(u.email)}) será apagado.`, botao: 'Recusar' }))) return;
+      try { await post(`/usuarios/${u.id}/recusar`); toast('Pedido recusado.'); telaUsuarios(); }
+      catch (err) { toast(err.message, 'erro'); }
+    });
   });
 
   $$('[data-editar]').forEach(b => b.addEventListener('click', () => {
